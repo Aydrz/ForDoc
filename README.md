@@ -1,17 +1,25 @@
-# ForDoc - Formal & Academic Document Production Engine + Study/PRD Partner
+# ForDoc
 
-**ForDoc** adalah agent skill open-source yang menggabungkan mesin produksi dokumen formal/akademik native `.docx` & `.pdf` dengan alur pendamping tugas kuliah, coding, serta penyusunan dan eksekusi PRD proyek aplikasi.
+<p>
+  <a href="https://github.com/Aydrz/ForDoc/releases/latest">
+    <img src="https://img.shields.io/badge/Download-ForDoc%20v1.0.0%20Skill%20ZIP-1e6bf1?style=for-the-badge" alt="Download ForDoc v1.0.0 Skill ZIP" />
+  </a>
+</p>
 
-Dirancang **universal dan dapat dikonfigurasi** untuk mahasiswa, peneliti, maupun profesional dari kampus atau instansi mana pun, tanpa data pribadi, tanpa logo institusi tertentu, bebas data karangan (*zero fabrication*), dan dilengkapi verifikasi **5-Tier QA**.
+**ForDoc** is an open-source agent skill for producing native formal and academic documents (`.docx` and `.pdf`) alongside coursework coding and PRD execution workflows.
 
-## Fitur Utama
-- **Produksi Dokumen Formal & Akademik Native (`.docx` / `.pdf`):** Mendukung Makalah, Proposal, Laporan Praktikum, Laporan Magang/PKL, Skripsi/Tugas Akhir, Essay, Studi Kasus, hingga dokumen formal instansi menggunakan fitur semantik Word asli (Heading, Section Break, `w:titlePg`, native TOC, caption otomatis, dan hanging indent).
-- **Standar Pengetikan Bawaan yang Dapat Disesuaikan:** Preset bawaan mengikuti kaidah penulisan karya ilmiah Indonesia umum (`A4`, margin `4-4-3-3 cm`, Times New Roman `12 pt`, spasi `2` isi / `1,5` Daftar Isi, listing kode Courier New `11 pt` `1` spasi), dan selalu mengutamakan pedoman resmi kampus atau rubrik pengguna bila berbeda.
-- **Alur PRD & Eksekusi Proyek Aplikasi Kuliah:** Menyusun `PRD.md` ringkas 7 bagian sebelum coding besar, mengeksekusi bertahap per milestone tanpa `TODO`/stub, dan memverifikasi setiap Acceptance Criteria secara nyata.
-- **Anti-Fabrikasi Ketat (`SOURCE_LOCK`):** Melarang AI mengarang sitasi, DOI, jurnal, angka statistik, nama dosen/pembimbing, nomor surat, atau hasil uji. Data yang belum tersedia ditandai jelas dengan placeholder `[DIISI PENGGUNA: ...]`.
-- **5-Tier QA Terstruktur:** Audit berlapis mencakup Structural (OOXML/`w:titlePg`/TOC), Format, Content, Source (sitasi <-> Daftar Pustaka), dan Visual (inspeksi hasil render).
+It is built to be universal and configurable for students, researchers, and professionals at any university or organization. It ships with no personal data, no institutional logos or templates, strict zero-fabrication rules, and a 5-tier QA checklist.
 
-## Struktur Repositori
+## Capabilities
+
+- **Native `.docx` and `.pdf` document generation:** Handles papers, proposals, lab reports, internship reports, theses, essays, case studies, and official institutional memos using real Word XML structures (native Heading styles, section breaks, `w:titlePg`, native TOC, automatic captions, and hanging indents).
+- **Configurable formatting defaults:** Starts with a common Indonesian academic preset (`A4`, `4-4-3-3 cm` margins, Times New Roman `12 pt`, double-spaced body, `1.5` spacing for tables of contents, single-spaced Courier New `11 pt` code listings), while always deferring to any official institutional guide or rubric you provide.
+- **Coursework PRD and execution workflow:** Drafts a concise 7-section `PRD.md` before large coding tasks, implements changes milestone by milestone without `TODO` stubs, and verifies every acceptance criterion against real runs.
+- **Strict anti-fabrication (`SOURCE_LOCK`):** Forbids invented citations, DOIs, journal references, statistics, advisor names, letter numbers, or test results. Missing values are marked explicitly with placeholders (`[DIISI PENGGUNA: ...]`).
+- **5-tier QA audit:** Checks structure (OOXML, `w:titlePg`, TOC), formatting, content accuracy, source consistency between in-text citations and bibliography, and rendered visual layout.
+
+## Repository layout
+
 ```text
 ForDoc/
 ├── README.md
@@ -26,29 +34,41 @@ ForDoc/
             └── prd-template.md
 ```
 
-## Cara Instalasi
+## Installation
 
-### Opsi 1: Via `skills` CLI (Direkomendasikan)
+### Option 1: Download the release ZIP
+
+Download `ForDoc-v1.0.0-Skill.zip` from the [latest release](https://github.com/Aydrz/ForDoc/releases/latest) and extract the `ForDoc/` folder directly into your assistant's skills directory.
+
+### Option 2: Install via `skills` CLI
+
 ```bash
 npx skills add Aydrz/ForDoc
 ```
 
-### Opsi 2: Manual ke Workspace atau Global Skills
-Salin folder `skills/ForDoc` ke direktori skill AI coding assistant pilihanmu:
+### Option 3: Copy manually from source
+
+Copy `skills/ForDoc` to the skills directory of your AI coding assistant:
+
 - **Antigravity (Global):** `%USERPROFILE%\.gemini\config\skills\ForDoc`
-- **Workspace Project (`.agents`):** `<root-proyek>\.agents\skills\ForDoc`
-- **Claude Code / Cursor / Windsurf:** `<root-proyek>\.claude\skills\ForDoc` atau arahkan aturan workspace ke `skills/ForDoc/SKILL.md`.
+- **Project workspace (`.agents`):** `<project-root>\.agents\skills\ForDoc`
+- **Claude Code / Cursor / Windsurf:** `<project-root>\.claude\skills\ForDoc` or point your workspace rules to `skills/ForDoc/SKILL.md`
 
-## Contoh Penggunaan
-Cukup sebut **`ForDoc`** atau konteks dokumen/tugasmu di chat:
-- *"Gunakan ForDoc untuk menyusun makalah .docx tentang Arsitektur Microservices dengan margin 4-4-3-3 cm dan Daftar Isi native Word."*
-- *"Pakai ForDoc, buatkan PRD 7 bagian untuk tugas aplikasi manajemen inventaris berbasis web, lalu kita eksekusi per milestone."*
-- *"Audit file laporan.docx ini dengan 5-Tier QA ForDoc dan perbaiki penomoran halaman awal bab (tengah bawah) vs halaman lanjutan (kanan atas)."*
+## Example prompts
 
-## Kustomisasi Pedoman Kampus / Instansi
-ForDoc sengaja tidak membawa nama, daftar dosen, maupun logo institusi mana pun. Jika kamu memiliki pedoman penulisan resmi atau logo kampus/instansi sendiri:
-1. Lampirkan file pedoman atau sebutkan aturan khusus (misal margin, ukuran logo sampul, gaya sitasi APA/IEEE, atau struktur bab) di awal prompt.
-2. Pedoman resmi dari pengguna selalu menjadi prioritas tertinggi dan mengalahkan preset bawaan ForDoc.
+Mention `ForDoc` or describe the document or assignment you are working on:
 
-## Lisensi
-Dirilis di bawah **MIT License**. Lihat [LICENSE](LICENSE).
+- *"Use ForDoc to write a `.docx` paper on microservices architecture with 4-4-3-3 cm margins and a native Word table of contents."*
+- *"Use ForDoc to draft a 7-section PRD for a web-based inventory management coursework app, then build it milestone by milestone."*
+- *"Audit `report.docx` with ForDoc's 5-tier QA and fix chapter-opening page numbers (bottom center) versus continuation pages (top right)."*
+
+## Customizing for your university or organization
+
+ForDoc intentionally includes no university names, faculty lists, or logos. To match your local guidelines:
+
+1. Attach your official style guide or specify your rules (margins, cover logo dimensions, APA or IEEE citation format, chapter layout) in your prompt.
+2. User-provided official guidelines always take priority over ForDoc's default preset.
+
+## License
+
+Released under the **MIT License**. See [LICENSE](LICENSE).
