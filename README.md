@@ -4,6 +4,10 @@
   <a href="https://github.com/Aydrz/ForDoc/releases/latest">
     <img src="https://img.shields.io/badge/Download-ForDoc%20v1.0.0%20Skill%20ZIP-1e6bf1?style=for-the-badge" alt="Download ForDoc v1.0.0 Skill ZIP" />
   </a>
+  &nbsp;
+  <a href="docs/media/fordoc-promo.mp4">
+    <img src="https://img.shields.io/badge/Watch-Promo%20Video%20(25s)-141619?style=for-the-badge" alt="Watch ForDoc Promo Video" />
+  </a>
 </p>
 
 **ForDoc** is an open-source agent skill for producing native formal and academic documents (`.docx` and `.pdf`) alongside coursework coding and PRD execution workflows.
