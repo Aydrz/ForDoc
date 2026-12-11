@@ -1,3 +1,11 @@
+<p align="left">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="brand/svg/fordoc-lockup-dark.svg">
+    <source media="(prefers-color-scheme: light)" srcset="brand/svg/fordoc-lockup-light.svg">
+    <img alt="ForDoc" src="brand/svg/fordoc-lockup-light.svg" width="280">
+  </picture>
+</p>
+
 # ForDoc
 
 <p>
@@ -29,6 +37,13 @@ ForDoc/
 ├── README.md
 ├── LICENSE
 ├── .gitignore
+├── brand/
+│   ├── BRAND.md
+│   ├── svg/
+│   └── png/
+├── docs/
+│   └── media/
+│       └── fordoc-promo.mp4
 └── skills/
     └── ForDoc/
         ├── SKILL.md
