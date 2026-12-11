@@ -1,0 +1,52 @@
+{
+  "category": "kantor",
+  "doc_type": "kantor",
+  "preset": "kantor-dinas-id",
+  "title": "Berita Acara Serah Terima Perangkat Kerja",
+  "author": "[DIISI PENGGUNA: Instansi / Perusahaan]",
+  "letterhead": {
+    "org_top": "[DIISI PENGGUNA: NAMA ORGANISASI / INSTANSI]",
+    "org_main": "[DIISI PENGGUNA: DIVISI / BIDANG]",
+    "address": "[DIISI PENGGUNA: Alamat Kantor]",
+    "contact": "[DIISI PENGGUNA: Telepon / Surel]"
+  },
+  "doc_header_title": "BERITA ACARA SERAH TERIMA PERANGKAT",
+  "doc_number": "Nomor: [DIISI PENGGUNA: Nomor BAST]",
+  "meta_fields": [
+    ["Hari / Tanggal", "[DIISI PENGGUNA: Hari dan Tanggal Serah Terima]"],
+    ["Lokasi", "[DIISI PENGGUNA: Lokasi Serah Terima]"]
+  ],
+  "blocks": [
+    {
+      "type": "paragraph",
+      "text": "Pada hari dan tanggal tersebut di atas, **PIHAK PERTAMA** menyerahkan perangkat kerja kepada **PIHAK KEDUA** dalam kondisi lengkap dan berfungsi baik sesuai rincian pada tabel berikut:"
+    },
+    {
+      "type": "table",
+      "caption": "Tabel 1 Daftar Perangkat yang Diserahterimakan",
+      "headers": ["No", "Nama Perangkat", "Nomor Seri", "Jumlah", "Kondisi"],
+      "rows": [
+        ["1", "Switch Manageable 24 Port", "[DIISI PENGGUNA]", "2 Unit", "Baik"],
+        ["2", "Access Point Dual Band", "[DIISI PENGGUNA]", "4 Unit", "Baik"]
+      ]
+    },
+    {
+      "type": "paragraph",
+      "text": "Demikian Berita Acara Serah Terima ini dibuat dalam rangkap dua untuk dipergunakan sebagaimana mestinya."
+    }
+  ],
+  "signatures": [
+    {
+      "place_date": "[DIISI PENGGUNA: Kota, Tanggal]",
+      "role": "PIHAK PERTAMA (Yang Menyerahkan)",
+      "name": "[DIISI PENGGUNA: Nama Pihak Pertama]",
+      "id_label": "NIP / ID. [DIISI PENGGUNA]"
+    },
+    {
+      "place_date": " ",
+      "role": "PIHAK KEDUA (Yang Menerima)",
+      "name": "[DIISI PENGGUNA: Nama Pihak Kedua]",
+      "id_label": "NIP / ID. [DIISI PENGGUNA]"
+    }
+  ]
+}

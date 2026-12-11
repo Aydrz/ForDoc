@@ -1,0 +1,48 @@
+{
+  "category": "kantor",
+  "doc_type": "kantor",
+  "preset": "kantor-f4-dinas",
+  "title": "Nota Dinas Pemeliharaan Server Jaringan",
+  "author": "[DIISI PENGGUNA: Unit Kerja]",
+  "letterhead": {
+    "org_top": "[DIISI PENGGUNA: NAMA INSTANSI INDUK]",
+    "org_main": "[DIISI PENGGUNA: NAMA DINAS / UNIT KERJA]",
+    "address": "[DIISI PENGGUNA: Alamat Resmi Kantor]",
+    "contact": "[DIISI PENGGUNA: surel@instansi.contoh.id]"
+  },
+  "doc_header_title": "NOTA DINAS",
+  "doc_number": "Nomor: [DIISI PENGGUNA: Nomor Nota Dinas]",
+  "meta_fields": [
+    ["Kepada Yth.", "[DIISI PENGGUNA: Jabatan Penerima]"],
+    ["Dari", "[DIISI PENGGUNA: Jabatan Pengirim]"],
+    ["Tanggal", "[DIISI PENGGUNA: Tanggal Nota Dinas]"],
+    ["Sifat", "Penting"],
+    ["Perihal", "Pemberitahuan Jadwal Pemeliharaan Berkala Server Jaringan"]
+  ],
+  "blocks": [
+    {
+      "type": "paragraph",
+      "text": "Dalam rangka menjaga keandalan layanan sistem informasi dan keamanan perangkat, tim teknis merencanakan pemeliharaan berkala (*scheduled maintenance*) pada server utama dengan rincian jadwal sebagai berikut:"
+    },
+    {
+      "type": "kv_table",
+      "rows": [
+        ["Hari / Tanggal", "[DIISI PENGGUNA: Hari dan Tanggal]"],
+        ["Waktu", "[DIISI PENGGUNA: Jam Mulai s.d. Selesai]"],
+        ["Dampak Layanan", "Jeda akses sementara kurang lebih **15 menit** pada layanan internal"]
+      ]
+    },
+    {
+      "type": "paragraph",
+      "text": "Demikian Nota Dinas ini disampaikan sebagai bahan informasi dan koordinasi. Atas perhatian dan kerja samanya diucapkan terima kasih."
+    }
+  ],
+  "signatures": [
+    {
+      "place_date": "[DIISI PENGGUNA: Kota, Tanggal]",
+      "role": "[DIISI PENGGUNA: Jabatan Penanda Tangan]",
+      "name": "[DIISI PENGGUNA: Nama Lengkap dan Gelar]",
+      "id_label": "NIP. [DIISI PENGGUNA: NIP]"
+    }
+  ]
+}

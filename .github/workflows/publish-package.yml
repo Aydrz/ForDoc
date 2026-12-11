@@ -25,10 +25,10 @@ jobs:
 
       - name: Assemble package payload
         env:
-          PKG_JSON: '{"name": "@aydrz/fordoc", "version": "1.0.0", "description": "Universal formal and academic document production skill (.docx and .pdf) with PRD workflows and 5-tier QA.", "license": "MIT", "homepage": "https://github.com/Aydrz/ForDoc", "repository": {"type": "git", "url": "https://github.com/Aydrz/ForDoc.git"}, "publishConfig": {"registry": "https://npm.pkg.github.com"}}'
+          PKG_JSON: '{"name": "@aydrz/fordoc", "version": "0.1.0", "description": "Universal zero-dependency formal, academic, and office document engine (.docx and .pdf) with Category Intake Gate, modular presets, and 5-tier OOXML QA.", "license": "MIT", "homepage": "https://github.com/Aydrz/ForDoc", "repository": {"type": "git", "url": "https://github.com/Aydrz/ForDoc.git"}, "publishConfig": {"registry": "https://npm.pkg.github.com"}}'
         run: |
           mkdir -p npm-pkg
-          cp README.md LICENSE npm-pkg/ && cp -r skills npm-pkg/
+          cp README.md LICENSE npm-pkg/ && cp -r skills examples npm-pkg/
           node -e "require('fs').writeFileSync('npm-pkg/package.json', JSON.stringify(JSON.parse(process.env.PKG_JSON), null, 2) + '\n')"
 
       - name: Publish to GitHub Packages

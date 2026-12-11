@@ -1,0 +1,48 @@
+{
+  "id": "kantor-f4-dinas",
+  "name": "Standar Naskah Dinas Pemerintahan Indonesia (F4 / Folio)",
+  "category": "kantor",
+  "paper": "F4",
+  "margins_cm": {
+    "top": 2.5,
+    "bottom": 2.5,
+    "left": 3.0,
+    "right": 2.5
+  },
+  "font": {
+    "body_family": "Arial",
+    "body_size_pt": 11,
+    "chapter_size_pt": 12,
+    "subhead_size_pt": 11,
+    "code_family": "Courier New",
+    "code_size_pt": 10,
+    "caption_size_pt": 10,
+    "cover_title_size_pt": 14,
+    "cover_inst_size_pt": 12
+  },
+  "spacing": {
+    "body_line": 1.15,
+    "toc_line": 1.15,
+    "caption_line": 1.0,
+    "cover_line": 1.0,
+    "code_line": 1.0,
+    "bib_line": 1.0,
+    "bib_after_pt": 4,
+    "body_after_pt": 6
+  },
+  "paragraph": {
+    "align": "both",
+    "first_line_indent_cm": 0.0,
+    "hanging_indent_cm": 1.27
+  },
+  "chapter": {
+    "uppercase": false,
+    "centered": false,
+    "section_break_per_chapter": false,
+    "different_first_page": false,
+    "first_page_number_pos": "footer_right",
+    "continuation_page_number_pos": "footer_right"
+  },
+  "front_matter_num_format": "decimal",
+  "citation_style": "none"
+}

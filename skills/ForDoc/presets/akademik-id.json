@@ -1,0 +1,48 @@
+{
+  "id": "akademik-id",
+  "name": "Standar Akademik Indonesia (A4, 4-4-3-3 cm)",
+  "category": "kuliah",
+  "paper": "A4",
+  "margins_cm": {
+    "top": 4.0,
+    "bottom": 3.0,
+    "left": 4.0,
+    "right": 3.0
+  },
+  "font": {
+    "body_family": "Times New Roman",
+    "body_size_pt": 12,
+    "chapter_size_pt": 14,
+    "subhead_size_pt": 12,
+    "code_family": "Courier New",
+    "code_size_pt": 11,
+    "caption_size_pt": 11,
+    "cover_title_size_pt": 14,
+    "cover_inst_size_pt": 14
+  },
+  "spacing": {
+    "body_line": 2.0,
+    "toc_line": 1.5,
+    "caption_line": 1.0,
+    "cover_line": 1.0,
+    "code_line": 1.0,
+    "bib_line": 1.0,
+    "bib_after_pt": 6,
+    "body_after_pt": 0
+  },
+  "paragraph": {
+    "align": "both",
+    "first_line_indent_cm": 1.27,
+    "hanging_indent_cm": 1.27
+  },
+  "chapter": {
+    "uppercase": true,
+    "centered": true,
+    "section_break_per_chapter": true,
+    "different_first_page": true,
+    "first_page_number_pos": "footer_center",
+    "continuation_page_number_pos": "header_right"
+  },
+  "front_matter_num_format": "lowerRoman",
+  "citation_style": "APA"
+}

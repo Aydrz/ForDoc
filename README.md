@@ -10,7 +10,7 @@
 
 <p>
   <a href="https://github.com/Aydrz/ForDoc/releases/latest">
-    <img src="https://img.shields.io/badge/Download-ForDoc%20v1.0.0%20Skill%20ZIP-1e6bf1?style=for-the-badge" alt="Download ForDoc v1.0.0 Skill ZIP" />
+    <img src="https://img.shields.io/badge/Version-v0.1-1e6bf1?style=for-the-badge" alt="ForDoc v0.1" />
   </a>
   &nbsp;
   <a href="docs/media/fordoc-promo.mp4">
@@ -18,9 +18,9 @@
   </a>
 </p>
 
-**ForDoc** is an open-source agent skill for producing native formal and academic documents (`.docx` and `.pdf`) alongside coursework coding and PRD execution workflows.
+**ForDoc (`v0.1`)** is an open-source, zero-dependency AI agent skill and Python OOXML toolkit for building, inspecting, auditing, and repairing formal, academic, and office documents (`.docx` and `.pdf`).
 
-It is built to be universal and configurable for students, researchers, and professionals at any university or organization. It ships with no personal data, no institutional logos or templates, strict zero-fabrication rules, and a 5-tier QA checklist.
+Designed to be universal for any university, government office, or company, ForDoc separates academic and office workflows through a mandatory **Category Intake Gate**, ships with modular JSON presets (A4 and F4/Folio), supports inline rich text (`*italic*`, `**bold**`, `` `code` ``), enforces strict anti-fabrication (`SOURCE_LOCK`), and runs automated **5-Tier OOXML QA** using Python Standard Library only (no `pip install` required).
 
 ## Promo Video
 
@@ -34,15 +34,21 @@ It is built to be universal and configurable for students, researchers, and prof
   <sub>Auto-playing animated preview. Click the preview to watch or download the full 1080p HD MP4 with audio (<a href="https://github.com/Aydrz/ForDoc/releases/download/v1.0.0/fordoc-promo.mp4">Direct HD MP4</a> | <a href="docs/media/fordoc-promo.mp4">Repository MP4</a>).</sub>
 </p>
 
-## Capabilities
+## Key Capabilities
 
-- **Native `.docx` and `.pdf` document generation:** Handles papers, proposals, lab reports, internship reports, theses, essays, case studies, and official institutional memos using real Word XML structures (native Heading styles, section breaks, `w:titlePg`, native TOC, automatic captions, and hanging indents).
-- **Configurable formatting defaults:** Starts with a common Indonesian academic preset (`A4`, `4-4-3-3 cm` margins, Times New Roman `12 pt`, double-spaced body, `1.5` spacing for tables of contents, single-spaced Courier New `11 pt` code listings), while always deferring to any official institutional guide or rubric you provide.
-- **Coursework PRD and execution workflow:** Drafts a concise 7-section `PRD.md` before large coding tasks, implements changes milestone by milestone without `TODO` stubs, and verifies every acceptance criterion against real runs.
-- **Strict anti-fabrication (`SOURCE_LOCK`):** Forbids invented citations, DOIs, journal references, statistics, advisor names, letter numbers, or test results. Missing values are marked explicitly with placeholders (`[DIISI PENGGUNA: ...]`).
-- **5-tier QA audit:** Checks structure (OOXML, `w:titlePg`, TOC), formatting, content accuracy, source consistency between in-text citations and bibliography, and rendered visual layout.
+- **Mandatory Category Intake Gate (Academic vs. Office):** Whenever a prompt is ambiguous, the agent pauses and asks cleanly across two distinct tracks before drafting:
+  - **Academic (`Kuliah`):** Assignments (`Tugas`), Papers (`Makalah`), and Academic Reports (`Laporan Praktikum`, `Laporan Magang/PKL`, `Proposal`, `Skripsi`).
+  - **Office (`Kantor`):** Official Letters (`Surat Resmi`, `Nota Dinas`, `Surat Tugas`, `Undangan`), Minutes & Handover (`BAST`, `Notulen`, `Memo`, `SPPD`), and Work Documents (`Laporan Kerja`, `Proposal Proyek`, `SOP`, `KAK/TOR`).
+- **Zero-Dependency Python OOXML Toolkit (`scripts/`):** Runs on any Python 3.9+ environment with zero external packages:
+  - `scripts/build_docx.py`: Builds native WordprocessingML `.docx` files with inline rich text (`*italic*`, `**bold**`, `` `code` ``), semantic Headings, `nextPage` section breaks, `<w:titlePg/>` split chapter numbering, native `{ TOC }` & `PAGE` fields, table headers (`w:tblHeader`, `w:cantSplit`), embedded PNG/JPEG figures, official letterheads with double borders, and 1- or 2-column signature blocks.
+  - `scripts/inspect_docx.py`: Inspects any existing `.docx` template from a campus or office and exports its exact geometry, font, spacing, and indents into a reusable ForDoc preset JSON.
+  - `scripts/md_to_spec.py`: Converts clean Markdown (with optional YAML frontmatter, headings, tables, code blocks, images, and references) into a ForDoc JSON spec and optionally compiles directly to `.docx`.
+  - `scripts/audit_docx.py`: Runs automated **5-Tier QA** (Structural OOXML + subheading consistency, Format vs. Preset + sequential caption numbering, Content/Hygiene, APA & IEEE Citation-Bibliography Integrity + alphabetical check, and honest Visual QA reporting).
+  - `scripts/repair_docx.py`: Non-destructively repairs raw `.docx` files without overwriting the original source.
+- **Modular Presets (`presets/`) & Ready Examples (`examples/`):** Ships with `akademik-id.json`, `kantor-dinas-id.json`, `kantor-f4-dinas.json`, and `internasional-apa-ieee.json`, plus 4 ready-to-run JSON examples covering academic and office categories.
+- **Automated Test Suite (`tests/`):** Verified end-to-end with `python -m unittest discover -s tests -v`.
 
-## Repository layout
+## Repository Layout
 
 ```text
 ForDoc/
@@ -55,50 +61,85 @@ ForDoc/
 │   └── png/
 ├── docs/
 │   └── media/
+│       ├── fordoc-preview.gif
 │       └── fordoc-promo.mp4
+├── examples/
+│   ├── 01-tugas-kuliah.json
+│   ├── 02-makalah-akademik.json
+│   ├── 03-nota-dinas-kantor.json
+│   └── 04-bast-kantor.json
+├── tests/
+│   └── test_fordoc_engine.py
 └── skills/
     └── ForDoc/
         ├── SKILL.md
-        └── references/
-            ├── document-types-and-qa.md
-            ├── domain-protocols.md
-            └── prd-template.md
+        ├── presets/
+        │   ├── akademik-id.json
+        │   ├── kantor-dinas-id.json
+        │   ├── kantor-f4-dinas.json
+        │   └── internasional-apa-ieee.json
+        ├── references/
+        │   ├── category-blueprints.md
+        │   └── qa-rubric-and-ooxml.md
+        └── scripts/
+            ├── ooxml_core.py
+            ├── build_docx.py
+            ├── inspect_docx.py
+            ├── md_to_spec.py
+            ├── audit_docx.py
+            └── repair_docx.py
+```
+
+## Quick CLI Usage
+
+Run directly with Python 3.9+ standard library only (zero `pip install`):
+
+```bash
+# 1. Build a native .docx from an example spec and preset
+python skills/ForDoc/scripts/build_docx.py --spec examples/02-makalah-akademik.json --output makalah.docx --preset akademik-id
+
+# 2. Extract a reusable preset directly from an existing campus/office .docx template
+python skills/ForDoc/scripts/inspect_docx.py template-resmi.docx --export-preset skills/ForDoc/presets/custom.json --category kuliah
+
+# 3. Convert Markdown directly into a spec and native .docx
+python skills/ForDoc/scripts/md_to_spec.py naskah.md --output spec.json --build-docx hasil.docx --preset akademik-id
+
+# 4. Run automated 5-Tier QA audit (Exit Code 0 on pass, 1 on critical defects)
+python skills/ForDoc/scripts/audit_docx.py makalah.docx --preset akademik-id --doc-type makalah
+
+# 5. Non-destructively repair an existing messy .docx
+python skills/ForDoc/scripts/repair_docx.py messy.docx --output messy-repaired.docx --preset kantor-f4-dinas
+
+# 6. Run the automated unit & integration test suite
+python -m unittest discover -s tests -v
 ```
 
 ## Installation
 
-### Option 1: Download the release ZIP
-
-Download `ForDoc-v1.0.0-Skill.zip` from the [latest release](https://github.com/Aydrz/ForDoc/releases/latest) and extract the `ForDoc/` folder directly into your assistant's skills directory.
-
-### Option 2: Install via `skills` CLI
+### Option 1: Install via `skills` CLI
 
 ```bash
 npx skills add Aydrz/ForDoc
 ```
 
-### Option 3: Copy manually from source
+### Option 2: Download the Release ZIP
 
-Copy `skills/ForDoc` to the skills directory of your AI coding assistant:
+Download the latest Skill ZIP from [GitHub Releases](https://github.com/Aydrz/ForDoc/releases/latest) and extract the `ForDoc/` folder into your AI assistant's skills directory.
+
+### Option 3: Copy Manually from Source
+
+Copy `skills/ForDoc` to your assistant's skills directory:
 
 - **Antigravity (Global):** `%USERPROFILE%\.gemini\config\skills\ForDoc`
-- **Project workspace (`.agents`):** `<project-root>\.agents\skills\ForDoc`
-- **Claude Code / Cursor / Windsurf:** `<project-root>\.claude\skills\ForDoc` or point your workspace rules to `skills/ForDoc/SKILL.md`
+- **Workspace (`.agents`):** `<project-root>\.agents\skills\ForDoc`
+- **Claude Code / Cursor / Windsurf:** `<project-root>\.claude\skills\ForDoc`
 
-## Example prompts
+## Customizing for Your University or Organization
 
-Mention `ForDoc` or describe the document or assignment you are working on:
+ForDoc ships with zero personal data, university names, or institutional logos. To match your official style guide:
 
-- *"Use ForDoc to write a `.docx` paper on microservices architecture with 4-4-3-3 cm margins and a native Word table of contents."*
-- *"Use ForDoc to draft a 7-section PRD for a web-based inventory management coursework app, then build it milestone by milestone."*
-- *"Audit `report.docx` with ForDoc's 5-tier QA and fix chapter-opening page numbers (bottom center) versus continuation pages (top right)."*
-
-## Customizing for your university or organization
-
-ForDoc intentionally includes no university names, faculty lists, or logos. To match your local guidelines:
-
-1. Attach your official style guide or specify your rules (margins, cover logo dimensions, APA or IEEE citation format, chapter layout) in your prompt.
-2. User-provided official guidelines always take priority over ForDoc's default preset.
+1. Extract a preset automatically from your existing template with `python scripts/inspect_docx.py your-template.docx --export-preset local-preset.json`, or copy any JSON inside `skills/ForDoc/presets/`.
+2. Pass `--preset path/to/local-preset.json` or attach your official guidelines in chat. User-provided rules always take priority over built-in defaults.
 
 ## License
 

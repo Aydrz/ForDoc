@@ -1,0 +1,39 @@
+{
+  "category": "kuliah",
+  "doc_type": "tugas",
+  "preset": "akademik-id",
+  "title": "Tugas Analisis Normalisasi Basis Data",
+  "author": "[DIISI PENGGUNA: Nama Mahasiswa]",
+  "doc_header_title": "TUGAS ANALISIS NORMALISASI BASIS DATA",
+  "meta_fields": [
+    ["Mata Kuliah", "Sistem Basis Data"],
+    ["Nama", "[DIISI PENGGUNA: Nama Lengkap]"],
+    ["NIM", "[DIISI PENGGUNA: Nomor Induk Mahasiswa]"],
+    ["Tanggal", "[DIISI PENGGUNA: Tanggal Pengumpulan]"]
+  ],
+  "blocks": [
+    {
+      "type": "heading",
+      "level": 2,
+      "text": "1. Identifikasi Bentuk Tidak Normal (UNF)"
+    },
+    {
+      "type": "paragraph",
+      "text": "Tabel transaksi awal menyimpan daftar barang dalam satu kolom berulang (*repeating group*) sehingga memicu anomali sisip, ubah, dan hapus saat data pesanan diperbarui."
+    },
+    {
+      "type": "heading",
+      "level": 2,
+      "text": "2. Hasil Dekomposisi ke 3NF"
+    },
+    {
+      "type": "paragraph",
+      "text": "Pemisahan relasi menjadi tabel **Transaksi**, **DetailTransaksi**, dan **Barang** menghilangkan ketergantungan parsial dan transitif dengan kunci `id_transaksi` dan `kode_barang`."
+    },
+    {
+      "type": "code",
+      "caption": "Listing 1 Contoh DDL Tabel DetailTransaksi",
+      "code": "CREATE TABLE detail_transaksi (\n  id_transaksi INT NOT NULL,\n  kode_barang VARCHAR(16) NOT NULL,\n  jumlah INT NOT NULL,\n  PRIMARY KEY (id_transaksi, kode_barang)\n);"
+    }
+  ]
+}

@@ -1,0 +1,103 @@
+{
+  "category": "kuliah",
+  "doc_type": "makalah",
+  "preset": "akademik-id",
+  "title": "Penerapan Arsitektur Zero Trust pada Jaringan Kampus",
+  "author": "[DIISI PENGGUNA: Nama Penyusun]",
+  "cover": {
+    "title": "Penerapan Arsitektur Zero Trust pada Jaringan Kampus",
+    "subtitle": "Tinjauan Konseptual dan Strategi Segmentasi Mikro",
+    "purpose": "Disusun untuk Memenuhi Tugas Mata Kuliah Keamanan Jaringan",
+    "author_lines": [
+      "[DIISI PENGGUNA: NAMA PENYUSUN]",
+      "NIM [DIISI PENGGUNA: NIM]"
+    ],
+    "institution_lines": [
+      "[DIISI PENGGUNA: PROGRAM STUDI]",
+      "[DIISI PENGGUNA: FAKULTAS]",
+      "[DIISI PENGGUNA: NAMA UNIVERSITAS]",
+      "2026"
+    ]
+  },
+  "front_matter": [
+    {
+      "title": "KATA PENGANTAR",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Puji syukur penulis sampaikan atas tersusunnya makalah mengenai penerapan arsitektur *Zero Trust* ini. Penulis menyadari masih terdapat keterbatasan ruang lingkup dan terbuka terhadap masukan akademik yang konstruktif."
+        }
+      ]
+    },
+    {
+      "title": "DAFTAR ISI",
+      "is_toc": true,
+      "blocks": []
+    }
+  ],
+  "chapters": [
+    {
+      "title": "BAB I PENDAHULUAN",
+      "blocks": [
+        {
+          "type": "heading",
+          "level": 2,
+          "text": "1.1 Latar Belakang"
+        },
+        {
+          "type": "paragraph",
+          "text": "Model keamanan jaringan berbasis perimeter statis mengasumsikan seluruh perangkat di dalam jaringan lokal dapat dipercaya. Pendekatan *Zero Trust Architecture* mengganti asumsi tersebut dengan verifikasi eksplisit di setiap permintaan akses (Rose et al., 2020)."
+        },
+        {
+          "type": "heading",
+          "level": 2,
+          "text": "1.2 Rumusan Masalah"
+        },
+        {
+          "type": "numbered",
+          "items": [
+            "Bagaimana prinsip dasar *Zero Trust* membatasi pergerakan lateral penyerang?",
+            "Apa perbedaan utama kontrol akses perimeter klasik dibanding segmentasi mikro?"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "BAB II PEMBAHASAN",
+      "blocks": [
+        {
+          "type": "heading",
+          "level": 2,
+          "text": "2.1 Perbandingan Model Kontrol Akses"
+        },
+        {
+          "type": "table",
+          "caption": "Tabel 2.1 Perbandingan Perimeter Klasik dan Zero Trust",
+          "headers": ["Aspek", "Perimeter Klasik", "Zero Trust"],
+          "rows": [
+            ["Model Kepercayaan", "Implisit di dalam LAN", "**Verifikasi eksplisit** setiap sesi"],
+            ["Segmentasi", "Makro berbasis VLAN", "*Micro-segmentation* per identitas dan layanan"],
+            ["Kewenangan", "Akses luas per subnet", "Prinsip *least privilege*"]
+          ]
+        }
+      ]
+    },
+    {
+      "title": "BAB III PENUTUP",
+      "blocks": [
+        {
+          "type": "heading",
+          "level": 2,
+          "text": "3.1 Kesimpulan"
+        },
+        {
+          "type": "paragraph",
+          "text": "Penerapan *Zero Trust* memperkuat ketahanan jaringan melalui autentikasi berkelanjutan, otorisasi hak akses minimal, dan segmentasi mikro (Rose et al., 2020)."
+        }
+      ]
+    }
+  ],
+  "references": [
+    "Rose, S., Borchert, O., Mitchell, S., & Connelly, S. (2020). *Zero Trust Architecture* (NIST Special Publication 800-207). National Institute of Standards and Technology."
+  ]
+}

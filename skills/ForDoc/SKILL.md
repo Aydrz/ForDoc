@@ -1,61 +1,100 @@
 ---
 name: ForDoc
-description: "Formal & Academic Document Production Engine + Study/PRD Partner (ForDoc). Use when planning, authoring, formatting, auditing, repairing, or compiling formal or academic documents (.docx, .pdf, papers, lab reports, internship reports, proposals, theses, official reports), or assisting with coursework, coding projects, academic PRD creation & execution, ERD/SQL, networking, UML, algorithms, debugging, and exam prep with zero fabrication and 5-tier QA. Triggers on: fordoc, makalah, laporan praktikum, laporan magang, laporan pkl, proposal, skripsi, tugas kuliah, prd kuliah, aturan pengetikan, dokumen formal, dokumen akademik, buat docx."
+description: "Use when creating, formatting, auditing, or repairing formal, academic, or office documents (.docx or .pdf), including assignments (tugas), academic papers (makalah), lab/internship/thesis reports (laporan), official letters (surat resmi, nota dinas), handover minutes (BAST), work reports, proposals, or SOPs, or when fixing broken Word margins, spacing, headings, TOC, or page numbering."
 metadata:
-  version: "1.0.0"
-  last_updated: "2026-12-10"
+  version: "0.1.0"
+  last_updated: "2026-12-11"
   status: active
-  scope: formal-academic-production
+  scope: formal-academic-office-documents
 ---
 
-# ForDoc - Formal & Academic Document Engine + Study/PRD Partner (v1.0)
+# ForDoc v0.1 - Formal, Academic & Office Document Engine
 
-Sistem terpadu produksi dokumen formal/akademik native `.docx` & `.pdf` sekaligus partner teknis kuliah dan penyusunan PRD tugas aplikasi. Universal untuk kampus atau instansi mana pun, bebas data karangan, dan terverifikasi lewat **5-Tier QA**.
+Mesin produksi, ekstraksi template, audit 5-Tier QA, dan perbaikan dokumen native `.docx` (dan `.pdf`) untuk kategori **Kuliah / Akademik** maupun **Kantor / Instansi / Bisnis**. Berjalan 100% lokal memakai skrip Python Standard Library (nol dependensi `pip` eksternal), bebas data karangan (`SOURCE_LOCK`), mendukung format inline (`*miring*`, `**tebal**`, `` `kode` ``), dan memakai preset modular.
 
-## 1. Hierarki Kebenaran & Integritas (Anti-Fabrikasi)
-- **Prioritas Sumber:** `Instruksi Dosen / Klien / Pedoman Resmi Pengguna` > `Rubrik` > `Instruksi Chat Pengguna` > `Berkas Sumber Pengguna` > `Sumber Terverifikasi` > `Preset Bawaan ForDoc`. Jika ada konflik atau data wajib belum ada -> **tanya dulu (`Ask > Guess`)** dalam 1 batch singkat.
-- **Zero Fabrication (`SOURCE_LOCK`):** Dilarang mengarang sitasi, DOI, jurnal, URL, statistik, nama/NIDN dosen, nomor surat, tanggal kegiatan, dataset, output program, atau screenshot. Gunakan `[DIISI PENGGUNA: ...]` bila data belum tersedia dan `[DATA CONTOH]` untuk data dummy. Bedakan tegas `VERIFIED` vs `MODEL_KNOWLEDGE` serta `TESTED` vs `NOT_EXECUTED`.
+**Batas Cakupan:** ForDoc fokus khusus pada dokumen formal/akademik/kantor. Untuk tugas pemrograman murni, perancangan ERD/jaringan/algoritma, atau debugging kode tanpa penyusunan dokumen, gunakan skill teknis yang sesuai terlebih dahulu, lalu kembali ke ForDoc saat menyusun laporannya.
 
-## 2. Preset Bawaan Pengetikan Dokumen Formal/Akademik (Dapat Disesuaikan)
-Berlaku otomatis untuk dokumen formal/akademik kecuali pedoman kampus/instansi atau rubrik pengguna menentukan format lain (detail struktur per jenis di [references/document-types-and-qa.md](references/document-types-and-qa.md)).
+## 1. Gerbang Tanya Kategori Wajib (Category Intake Gate)
 
-| Aspek | Ketentuan Bawaan (Configurable) |
+**ATURAN KERAS:** Sebelum menulis draf atau menjalankan `build_docx.py`, periksa apakah permintaan pengguna SUDAH menyebut secara eksplisit **kategori (`Kuliah` vs `Kantor`)** DAN **jenis dokumen spesifiknya**.
+
+Jika salah satu belum eksplisit, **BERHENTI dan tanya dulu dalam 1 pesan singkat** memakai struktur 2 kategori berikut (jangan melewati gerbang ini meski pengguna terburu-buru atau menyebut tenggat mepet):
+
+```text
+Sebelum menyusun dokumennya, jenis dokumen mana yang ingin dibuat?
+
+A. Kategori Kuliah / Akademik:
+   1. Tugas (Essay, Analisis, Resume, Review, Studi Kasus, UTS/UAS)
+   2. Makalah (Sampul, Kata Pengantar, Daftar Isi 1,5, BAB I-III, Daftar Pustaka)
+   3. Laporan Akademik (Laporan Praktikum, Laporan Magang/PKL, Proposal, Skripsi)
+
+B. Kategori Kantor / Instansi / Bisnis:
+   4. Surat & Naskah Dinas (Surat Resmi, Nota Dinas, Surat Tugas, Undangan, Surat Keterangan)
+   5. Administrasi & Berita Acara (BAST, Berita Acara/Notulen Rapat, Memo Internal, SPPD)
+   6. Laporan & Dokumen Kerja (Laporan Kegiatan/Progres, Proposal Proyek, SOP, KAK/TOR)
+
+Sekalian infokan bila ada pedoman/template khusus, atau kita pakai preset bawaan ForDoc?
+```
+
+**Pengecualian:** Lewati gerbang ini HANYA jika pengguna sudah menyebut kategori dan jenisnya secara jelas sejak awal (misal: *"buatkan Makalah kuliah tentang..."* atau *"buatkan Nota Dinas kantor tentang..."*), lalu langsung lanjut ke pengumpulan data wajib yang kurang + Approval Gate singkat untuk dokumen panjang.
+
+## 2. Integritas Sumber (`SOURCE_LOCK`) & Prioritas Kebenaran
+- **Urutan Prioritas:** `Pedoman Resmi / Template Pengguna` > `Rubrik / Instruksi Klien atau Dosen` > `Instruksi Chat Pengguna` > `Berkas Sumber Pengguna` > `Sumber Terverifikasi` > `Preset Bawaan ForDoc`.
+- **Anti-Fabrikasi Ketat:** Dilarang mengarang sitasi, nama penulis, tahun terbit, DOI, tautan, angka statistik, nomor surat, identitas pejabat/dosen, tanggal kegiatan, atau hasil uji.
+  - Data belum tersedia -> wajib tandai `[DIISI PENGGUNA: <nama kolom>]`.
+  - Data contoh sementara -> wajib tandai `[DATA CONTOH]`.
+  - Gambar/tangkapan layar belum ada -> wajib tandai `[SCREENSHOT REQUIRED: <isi yang diperlukan>]`.
+
+| Alasan Keliru (Jangan Diikuti) | Fakta Wajib |
 | :--- | :--- |
-| **Kertas & Margin** | HVS 70g **A4** (`210 x 297 mm`), margin **Kiri 4 cm, Atas 4 cm, Kanan 3 cm, Bawah 3 cm (`4-4-3-3 cm`)**. |
-| **Font & Spasi Isi** | **Times New Roman 12 pt** (tinta hitam, justify), jarak baris **2 spasi** untuk isi bab. |
-| **Spasi Khusus** | **Daftar Isi: 1,5 spasi**; Keterangan Tabel/Gambar: **1 spasi**; Blok institusi sampul: **1 spasi**. |
-| **Listing Program** | Pada lampiran/kode program: **Courier New 11 pt**, **1 spasi**. |
-| **Paragraf & Gaya Tulis** | Awal paragraf menjorok **1 tab (`1,27 cm`)**. Utamakan gaya **esei ilmiah** yang mengalir; batasi bullet/pointer berlebihan. |
-| **Judul Bab & Subbab** | **Judul Bab:** HURUF KAPITAL SEMUA, **14 pt Bold**, rata tengah, tanpa garis bawah dan tanpa titik. **Subbab:** **12 pt Bold**, Title Case. |
-| **Sistem Penomoran** | Pilih 1 sistem saja dan konsisten di seluruh dokumen (`I., 1., 1.1, 1.1.1` atau `I., A., 1., a)`). |
-| **Penomoran Halaman** | Sampul: tanpa nomor. Bagian awal: Romawi kecil (`i, ii, iii, ...`). Isi utama (Arab mulai `1`): **tengah bawah** pada halaman awal setiap Bab dan **pojok kanan atas** pada halaman lanjutan (pakai native Word `w:titlePg` per section Bab). |
-| **Keterangan Tabel & Gambar** | **Tabel:** di **atas tabel** (`Tabel <Bab>.<Urut>`). **Gambar/Bagan/Diagram:** di **bawah gambar** (`Gambar <Bab>.<Urut>`), rata tengah 1 spasi. |
-| **Sampul (Cover)** | Judul **14 pt Bold KAPITAL** tanpa singkatan (subjudul Title Case), identitas penyusun (`Nama` + `NIM/NPM`), logo institusi milik pengguna secara proporsional (bila dilampirkan pengguna), dan blok Prodi/Fakultas/Institusi/Tahun **14 pt Bold, 1 spasi**. Nama dosen/pembimbing bergelar ditulis Title Case. |
-| **Daftar Pustaka** | Alfabetis A-Z (APA / sesuai pedoman pengguna), **hanging indent `1,27 cm`**. |
+| "Pengguna minta cepat besok jam 8, langsung tulis saja tanpa tanya kategori." | Salah menebak `Laporan Kantor` vs `Laporan Kuliah` merusak seluruh struktur, kop, margin, dan nomor halaman. Tanya 1 batch hanya butuh 10 detik. |
+| "Pengguna minta 3 jurnal terbaru, tulis saja yang mirip dari ingatan." | Sitasi karangan adalah cacat fatal. Verifikasi sumber nyata lewat pencarian/berkas pengguna, atau pasang `[DIISI PENGGUNA: Referensi terverifikasi]`. |
+| "Saya buat `.docx` pakai `python-docx` dari awal saja." | `python-docx` belum tentu terpasang dan rawan salah `w:titlePg`/TOC. Gunakan skrip bawaan `python scripts/build_docx.py` dan `python scripts/audit_docx.py`. |
 
-## 3. Pemisahan Struktur Menurut Jenis Dokumen
-- **`MAKALAH`:** Sampul -> Kata Pengantar -> Daftar Isi (`1,5` spasi) -> BAB I Pendahuluan -> BAB II Pembahasan -> BAB III Penutup -> Daftar Pustaka (+ Lampiran opsional).
-- **`LAPORAN_MAGANG_PKL` / `PROPOSAL` / `SKRIPSI`:** Ikuti pedoman resmi kampus pengguna (template generik 4 Bab + Lampiran tersedia di [references/document-types-and-qa.md](references/document-types-and-qa.md)).
-- **`TUGAS` (`Essay`, `Analisis`, `Resume`, `Review`, `Studi Kasus`) & `UTS`/`UAS`:** Ikuti kerapian font/margin/spasi Bagian 2, tetapi **jangan** otomatis menambahkan Cover/Kata Pengantar/Daftar Isi/Bab I-III kecuali diminta.
-- **`LAPORAN_PRAKTIKUM` / `DOKUMEN_DINAS`:** Ikuti template/rubrik pengguna sambil membersihkan cacat Word (enter berulang, spasi manual, tabel terpotong).
+## 3. Preset Modular & Struktur per Kategori
 
-## 4. Alur Tugas Kuliah, Pembuatan PRD & Eksekusi PRD
-1. **Klasifikasi & Mode Kerja:**
-   - `Direct`: informasi lengkap -> kerjakan utuh.
-   - `PRD & Build`: tugas aplikasi/prototipe/sistem -> buat `PRD.md` dulu, minta konfirmasi, lalu eksekusi bertahap.
-   - `Teaching`: `Konsep -> Kenapa -> Cara -> Contoh -> Latihan`.
-   - `Debugging`: `Error -> Repro -> Akar Masalah -> Fix Minimal -> Verifikasi`.
-   - `Exam / Viva`: `Apa -> Kenapa -> Bagaimana -> Keterbatasan` + simulasi pertanyaan penguji.
-2. **Pembuatan PRD Ringkas (`PRD.md`, 1-2 halaman, lihat [references/prd-template.md](references/prd-template.md)):** Muat 7 bagian wajib (Identitas & Rubrik, Aktor & Fitur `Must`/`Nice`, Alur & Halaman/Endpoint, Skema Data/DB, Output & Acceptance Criteria, Tech Stack, 3-5 Milestone) lalu tunggu persetujuan pengguna sebelum coding besar.
-3. **Eksekusi PRD Bertahap:** Kode lengkap tanpa `TODO`/stub (`KISS/YAGNI`), UI bersih dan terstruktur, seed data dummy berlabel `[DATA CONTOH]`, audit Acceptance Criteria nyata (`PASS`/`FAIL`/`NOT_EXECUTED`), lalu kompilasi laporan `.docx` jika diminta.
+Pilih preset sesuai kategori (detail lengkap struktur tiap jenis di [references/category-blueprints.md](references/category-blueprints.md)):
 
-## 5. Alur Produksi Dokumen & 5-Tier QA
-1. **Approval Gate:** Sebelum menyusun dokumen panjang baru, ajukan rencana singkat (jenis, judul, struktur bab, sumber, placeholder) dan tunggu persetujuan pengguna.
-2. **Bahasa Akademik Natural:** Koheren 1:1 (`Masalah -> Tujuan -> Pembahasan -> Kesimpulan`), esei ilmiah mengalir, bebas klise AI, bebas filler, dan bebas em-dash.
-3. **Kompilasi Native `.docx`:** Gunakan `docx` (Node) atau `python-docx` dengan Heading semantik, Section Break `nextPage`, `w:titlePg`, native TOC `{ TOC \o "1-3" \h \z \u }` (tanpa titik manual), nomor halaman native `PAGE`, caption berurutan per bab, dan hanging indent native. Jangan menimpa berkas asli pengguna.
-4. **5-Tier QA & Kejujuran Alat:** Periksa (1) Structural (OOXML/section/`w:titlePg`/TOC), (2) Format (kertas, margin, font, spasi, indent, caption), (3) Content (kelengkapan bab & target), (4) Source (sinkronisasi sitasi <-> Daftar Pustaka), dan (5) Visual (render PDF/PNG lalu inspeksi langsung; bila renderer tidak tersedia, laporkan jujur `VISUAL_QA = NOT_AVAILABLE`).
+| Kategori | Jenis Dokumen | Preset Bawaan | Ciri Struktur Kunci |
+| :--- | :--- | :--- | :--- |
+| **Kuliah** | `Tugas` (`tugas`) | `presets/akademik-id.json` | A4, `4-4-3-3 cm`, TNR `12 pt`, spasi `2`, **tanpa** Cover/Daftar Isi/Bab otomatis kecuali diminta. |
+| **Kuliah** | `Makalah` (`makalah`) | `presets/akademik-id.json` | Cover (tanpa nomor), Bagian Awal (`lowerRoman` + TOC native `1,5` spasi), BAB I-III (`w:titlePg`: awal Bab tengah bawah, lanjutan kanan atas), Daftar Pustaka hanging `1,27 cm`. |
+| **Kuliah** | `Laporan` (`laporan`) | `presets/akademik-id.json` | Ikuti pedoman kampus pengguna atau kerangka 4 Bab + Lampiran, `w:titlePg` per Bab, Courier New `11 pt` spasi `1` untuk kode. |
+| **Kuliah (Global)** | Paper APA / IEEE | `presets/internasional-apa-ieee.json` | Margin `2,54 cm` semua sisi, TNR `12 pt`, spasi `2`, APA/IEEE. |
+| **Kantor (A4)** | `Surat`, `Nota Dinas`, `BAST`, `Laporan Kerja`, `SOP`, `Proposal` | `presets/kantor-dinas-id.json` | A4, margin `2,5-2,5-3-2,5 cm`, Arial `11 pt`, spasi `1,15`, kop surat + garis ganda, blok Nomor/Lampiran/Perihal, blok TTD 1/2 kolom. |
+| **Kantor (F4/Folio)** | Naskah Dinas Pemda / BAST F4 | `presets/kantor-f4-dinas.json` | F4 (`21,5 x 33 cm`), margin `2,5-2,5-3-2,5 cm`, Arial `11 pt`, spasi `1,15`, kop surat & blok TTD resmi. |
 
-## 6. Referensi Pendukung
-- Struktur per jenis dokumen & rubrik 5-Tier QA: [references/document-types-and-qa.md](references/document-types-and-qa.md)
-- Protokol teknis informatika (Database/ERD, Jaringan, Algoritma, UML, Lab, Ujian): [references/domain-protocols.md](references/domain-protocols.md)
-- Template PRD 7 bagian: [references/prd-template.md](references/prd-template.md)
+Jika pengguna melampirkan berkas template `.docx` resmi, ekstrak menjadi preset otomatis memakai `inspect_docx.py`. Jika folder `presets/` memiliki preset lokal tambahan milik pengguna (misal `local-*.json`), utamakan preset lokal tersebut bila relevan.
+
+## 4. Alur Produksi & Skrip Deterministik (Wajib Dijalankan)
+
+Semua skrip ada di `scripts/` dan berjalan dengan Python Standard Library saja (tanpa `pip install`). Selalu panggil lewat interpreter eksplisit (`python`):
+
+1. **Ekstrak Template Pengguna (Opsional, bila ada contoh `.docx`):**
+   ```bash
+   python scripts/inspect_docx.py contoh-resmi.docx --export-preset presets/custom.json --category kuliah
+   ```
+2. **Susun Naskah & Bangun `.docx` Native** (mendukung inline `*miring*` untuk istilah asing/judul buku, `**tebal**`, dan `` `kode` ``; skema lengkap di [references/qa-rubric-and-ooxml.md](references/qa-rubric-and-ooxml.md)):
+   - Jalur JSON langsung (paling presisi untuk Cover/Kop/TTD):
+     ```bash
+     python scripts/build_docx.py --spec spec.json --output hasil.docx --preset akademik-id
+     ```
+   - Jalur Markdown cepat (otomatis ke JSON + `.docx`):
+     ```bash
+     python scripts/md_to_spec.py naskah.md --output spec.json --build-docx hasil.docx --preset akademik-id
+     ```
+3. **Jalankan Audit 5-Tier QA Otomatis (Wajib `Exit Code 0`):**
+   ```bash
+   python scripts/audit_docx.py hasil.docx --preset akademik-id --doc-type makalah
+   ```
+   - Cek Tier 1 (Structural OOXML, `w:titlePg`, native TOC/PAGE, nol enter kosong berulang, konsistensi penomoran subbab), Tier 2 (Format kertas/margin/font/spasi, posisi & urutan nomor caption Tabel/Gambar), Tier 3 (Konten, placeholder, nol em/en-dash, bebas klise), Tier 4 (Sitasi APA & IEEE <-> Daftar Pustaka + urutan alfabetis APA), Tier 5 (Visual: bila `soffice` absen, lapor jujur `VISUAL_QA = NOT_AVAILABLE`).
+   - Jika `audit_docx.py` mengembalikan `Exit Code 1`, perbaiki penyebabnya dan jalankan ulang sampai lulus `Exit Code 0`.
+4. **Perbaikan Dokumen Word Lama (Non-Destruktif):**
+   ```bash
+   python scripts/repair_docx.py sumber.docx --output sumber-rapi.docx --preset akademik-id
+   python scripts/audit_docx.py sumber-rapi.docx --preset akademik-id
+   ```
+
+## 5. Referensi Pendukung
+- Cetak biru struktur per kategori (Kuliah & Kantor): [references/category-blueprints.md](references/category-blueprints.md)
+- Skema JSON `build_docx.py`, Markdown converter, aturan OOXML, dan rubrik 5-Tier QA: [references/qa-rubric-and-ooxml.md](references/qa-rubric-and-ooxml.md)
