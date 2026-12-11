@@ -22,6 +22,18 @@
 
 It is built to be universal and configurable for students, researchers, and professionals at any university or organization. It ships with no personal data, no institutional logos or templates, strict zero-fabrication rules, and a 5-tier QA checklist.
 
+## Promo Video
+
+<p align="center">
+  <a href="https://github.com/Aydrz/ForDoc/releases/download/v1.0.0/fordoc-promo.mp4">
+    <img src="docs/media/fordoc-preview.gif" alt="ForDoc 25-Second Promo Video Preview" width="100%" />
+  </a>
+</p>
+
+<p align="center">
+  <sub>Auto-playing animated preview. Click the preview to watch or download the full 1080p HD MP4 with audio (<a href="https://github.com/Aydrz/ForDoc/releases/download/v1.0.0/fordoc-promo.mp4">Direct HD MP4</a> | <a href="docs/media/fordoc-promo.mp4">Repository MP4</a>).</sub>
+</p>
+
 ## Capabilities
 
 - **Native `.docx` and `.pdf` document generation:** Handles papers, proposals, lab reports, internship reports, theses, essays, case studies, and official institutional memos using real Word XML structures (native Heading styles, section breaks, `w:titlePg`, native TOC, automatic captions, and hanging indents).
