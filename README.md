@@ -136,13 +136,31 @@ Every document built or repaired by ForDoc can be audited deterministically via 
 
 ---
 
+## Bundled Skill Suite & Auto-Update
+
+Running `npx skills add Aydrz/ForDoc` installs **5 coordinated skills** together so every academic or office document automatically passes human-quality prose checks before OOXML compilation:
+
+| Bundled Skill | Role in ForDoc Workflow | Upstream Repository & Author | License |
+| :--- | :--- | :--- | :---: |
+| **`ForDoc`** | Core OOXML `.docx`/`.pdf` engine, Category Intake Gate, `SOURCE_LOCK`, 5-Tier QA | [Aydrz/ForDoc](https://github.com/Aydrz/ForDoc) (Aydrz) | MIT |
+| **`humanizer`** | Removes structural AI tells & adapts prose into natural human Indonesian/English | [blader/humanizer](https://github.com/blader/humanizer) (Siqi Chen) | MIT |
+| **`antislop`** | Core Anti-Slop mechanism & Delivery Gate required by `antislop-copywriting` | [miqdadbadjuber/anti-slop](https://github.com/miqdadbadjuber/anti-slop) (Miqdad Badjuber) | MIT |
+| **`antislop-copywriting`** | Strips AI buzzwords, significance inflation, and fabricated claims from headings & prose | [miqdadbadjuber/anti-slop](https://github.com/miqdadbadjuber/anti-slop) (Miqdad Badjuber) | MIT |
+| **`stop-slop`** | Enforces active voice, zero filler adverbs, rhythm variation, and 50-point prose rubric (`>= 35/50`) | [hardikpandya/stop-slop](https://github.com/hardikpandya/stop-slop) (Hardik Pandya) | MIT |
+
+All four bundled companion skills are kept up to date automatically every Monday via [`.github/workflows/sync-companion-skills.yml`](.github/workflows/sync-companion-skills.yml) (`cron` + `workflow_dispatch`), preserving each upstream `LICENSE` file inside its respective `skills/<name>/` directory.
+
+---
+
 ## Installation
 
-### Option 1: Install via `skills` CLI
+### Option 1: Install Full 5-Skill Suite via `skills` CLI
 
 ```bash
 npx skills add Aydrz/ForDoc
 ```
+
+This installs `ForDoc`, `humanizer`, `antislop`, `antislop-copywriting`, and `stop-slop` in one command.
 
 ### Option 2: Download the Release ZIP
 
@@ -185,26 +203,34 @@ ForDoc/
 │   ├── 02-makalah-akademik.json
 │   ├── 03-nota-dinas-kantor.json
 │   └── 04-bast-kantor.json
+├── .github/
+│   └── workflows/
+│       ├── publish-package.yml            # GitHub Packages publisher (@aydrz/fordoc)
+│       └── sync-companion-skills.yml      # Weekly auto-sync for bundled MIT companion skills
 ├── tests/
-│   └── test_fordoc_engine.py        # 10 stdlib unittest cases (Exit Code 0)
+│   └── test_fordoc_engine.py              # 10 stdlib unittest cases (Exit Code 0)
 └── skills/
-    └── ForDoc/
-        ├── SKILL.md
-        ├── presets/
-        │   ├── akademik-id.json
-        │   ├── kantor-dinas-id.json
-        │   ├── kantor-f4-dinas.json
-        │   └── internasional-apa-ieee.json
-        ├── references/
-        │   ├── category-blueprints.md
-        │   └── qa-rubric-and-ooxml.md
-        └── scripts/
-            ├── ooxml_core.py
-            ├── build_docx.py
-            ├── inspect_docx.py
-            ├── md_to_spec.py
-            ├── audit_docx.py
-            └── repair_docx.py
+    ├── ForDoc/
+    │   ├── SKILL.md
+    │   ├── presets/
+    │   │   ├── akademik-id.json
+    │   │   ├── kantor-dinas-id.json
+    │   │   ├── kantor-f4-dinas.json
+    │   │   └── internasional-apa-ieee.json
+    │   ├── references/
+    │   │   ├── category-blueprints.md
+    │   │   └── qa-rubric-and-ooxml.md
+    │   └── scripts/
+    │       ├── ooxml_core.py
+    │       ├── build_docx.py
+    │       ├── inspect_docx.py
+    │       ├── md_to_spec.py
+    │       ├── audit_docx.py
+    │       └── repair_docx.py
+    ├── humanizer/                         # Bundled MIT upstream (blader/humanizer)
+    ├── antislop/                          # Bundled MIT upstream (miqdadbadjuber/anti-slop)
+    ├── antislop-copywriting/              # Bundled MIT upstream (miqdadbadjuber/anti-slop)
+    └── stop-slop/                         # Bundled MIT upstream (hardikpandya/stop-slop)
 ```
 
 ## Customizing for Your University or Organization
@@ -214,7 +240,15 @@ ForDoc ships with zero personal data, university names, or institutional logos. 
 1. Extract a preset automatically from your existing template using `python skills/ForDoc/scripts/inspect_docx.py your-template.docx --export-preset local-preset.json`, or copy any JSON inside `skills/ForDoc/presets/`.
 2. Pass `--preset path/to/local-preset.json` (or save it as `local-*.json` in your local `presets/` folder). Official guidelines you provide always override built-in presets.
 
+## Credits & Third-Party Attribution
+
+ForDoc gratefully bundles and automatically tracks the following open-source MIT companion skills (each original copyright notice and `LICENSE` file is preserved verbatim inside its bundled folder):
+
+- **Humanizer** by **Siqi Chen (`blader`)**: [https://github.com/blader/humanizer](https://github.com/blader/humanizer) (MIT License, Copyright (c) 2025 Siqi Chen).
+- **Anti-Slop (`antislop` & `antislop-copywriting`)** by **Miqdad Badjuber**: [https://github.com/miqdadbadjuber/anti-slop](https://github.com/miqdadbadjuber/anti-slop) (MIT License, Copyright (c) 2026 Miqdad Badjuber).
+- **Stop Slop (`stop-slop`)** by **Hardik Pandya**: [https://github.com/hardikpandya/stop-slop](https://github.com/hardikpandya/stop-slop) (MIT License, Copyright (c) 2025 Hardik Pandya).
+
 ## Brand Identity & License
 
 - **Visual Identity:** Pure-vector Swiss Modernist *Colophon Rule* v0.1 mark and lockups documented in [`brand/BRAND.md`](brand/BRAND.md).
-- **License:** Released under the **MIT License**. See [LICENSE](LICENSE).
+- **License:** ForDoc itself is released under the **MIT License** ([LICENSE](LICENSE)); bundled companion skills remain under their respective upstream **MIT Licenses**.

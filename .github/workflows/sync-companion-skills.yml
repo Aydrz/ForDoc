@@ -1,0 +1,65 @@
+name: Auto-Sync Bundled Companion Skills
+
+on:
+  schedule:
+    - cron: '0 2 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  sync-companion-skills:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout ForDoc
+        uses: actions/checkout@v4
+
+      - name: Clone and sync upstream companion skills (MIT)
+        run: |
+          set -euo pipefail
+          WORK_DIR="$(mktemp -d)"
+
+          # 1. blader/humanizer (MIT - Siqi Chen)
+          git clone --quiet --depth 1 https://github.com/blader/humanizer.git "$WORK_DIR/humanizer"
+          mkdir -p skills/humanizer
+          cp "$WORK_DIR/humanizer/skills/humanizer/SKILL.md" skills/humanizer/SKILL.md
+          cp "$WORK_DIR/humanizer/LICENSE" skills/humanizer/LICENSE
+
+          # 2. miqdadbadjuber/anti-slop (MIT - Miqdad Badjuber)
+          git clone --quiet --depth 1 https://github.com/miqdadbadjuber/anti-slop.git "$WORK_DIR/anti-slop"
+          mkdir -p skills/antislop skills/antislop-copywriting
+          cp "$WORK_DIR/anti-slop/skills/antislop/SKILL.md" skills/antislop/SKILL.md
+          if [ -f "$WORK_DIR/anti-slop/skills/antislop/VERSION" ]; then
+            cp "$WORK_DIR/anti-slop/skills/antislop/VERSION" skills/antislop/VERSION
+          fi
+          cp "$WORK_DIR/anti-slop/LICENSE" skills/antislop/LICENSE
+          cp "$WORK_DIR/anti-slop/skills/antislop-copywriting/SKILL.md" skills/antislop-copywriting/SKILL.md
+          cp "$WORK_DIR/anti-slop/LICENSE" skills/antislop-copywriting/LICENSE
+
+          # 3. hardikpandya/stop-slop (MIT - Hardik Pandya)
+          git clone --quiet --depth 1 https://github.com/hardikpandya/stop-slop.git "$WORK_DIR/stop-slop"
+          rm -rf skills/stop-slop
+          mkdir -p skills/stop-slop/references
+          cp "$WORK_DIR/stop-slop/SKILL.md" skills/stop-slop/SKILL.md
+          cp "$WORK_DIR/stop-slop/LICENSE" skills/stop-slop/LICENSE
+          cp "$WORK_DIR/stop-slop/README.md" skills/stop-slop/README.md
+          cp "$WORK_DIR/stop-slop/CHANGELOG.md" skills/stop-slop/CHANGELOG.md
+          cp -r "$WORK_DIR/stop-slop/references/." skills/stop-slop/references/
+
+          rm -rf "$WORK_DIR"
+
+      - name: Verify ForDoc test suite after sync
+        run: python3 -m unittest discover -s tests -v
+
+      - name: Commit and push updated companion skills
+        run: |
+          if [ -n "$(git status --porcelain skills/)" ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add skills/humanizer skills/antislop skills/antislop-copywriting skills/stop-slop
+            git commit -m "chore(skills): auto-sync bundled companion skills from upstream"
+            git push
+          else
+            echo "All bundled companion skills are already up to date."
+          fi
