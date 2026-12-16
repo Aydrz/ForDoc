@@ -3,7 +3,7 @@ name: ForDoc
 description: "Use when creating, formatting, auditing, or repairing formal, academic, or office documents (.docx or .pdf), including assignments (tugas), academic papers (makalah), lab/internship/thesis reports (laporan), official letters (surat resmi, nota dinas), handover minutes (BAST), work reports, proposals, or SOPs, or when fixing broken Word margins, spacing, headings, TOC, or page numbering."
 metadata:
   version: "0.1.0"
-  last_updated: "2026-12-11"
+  last_updated: "2026-12-16"
   status: active
   scope: formal-academic-office-documents
 ---
@@ -49,7 +49,21 @@ Sekalian infokan bila ada pedoman/template khusus, atau kita pakai preset bawaan
 | :--- | :--- |
 | "Pengguna minta cepat besok jam 8, langsung tulis saja tanpa tanya kategori." | Salah menebak `Laporan Kantor` vs `Laporan Kuliah` merusak seluruh struktur, kop, margin, dan nomor halaman. Tanya 1 batch hanya butuh 10 detik. |
 | "Pengguna minta 3 jurnal terbaru, tulis saja yang mirip dari ingatan." | Sitasi karangan adalah cacat fatal. Verifikasi sumber nyata lewat pencarian/berkas pengguna, atau pasang `[DIISI PENGGUNA: Referensi terverifikasi]`. |
+| "Dokumen formal/akademik tidak perlu `humanizer` atau `antislop-copywriting`, yang penting struktur OOXML rapi." | Naskah formal yang penuh klise AI (*"di era digital..."*, *"bukan sekadar X, melainkan Y"*, triad mekanis, inflasi klaim) langsung terbaca buatan mesin. Wajib jalankan `humanizer` (Bahasa Indonesia) + `antislop-copywriting` sebelum `build_docx.py`. |
 | "Saya buat `.docx` pakai `python-docx` dari awal saja." | `python-docx` belum tentu terpasang dan rawan salah `w:titlePg`/TOC. Gunakan skrip bawaan `python scripts/build_docx.py` dan `python scripts/audit_docx.py`. |
+
+## 2.5. Gerbang Wajib Bahasa Manusiawi (`humanizer` Indonesia + `antislop-copywriting`)
+
+**ATURAN KERAS:** Sebelum menyusun berkas final `.docx` atau `.pdf`, setiap naskah prosa (akademik maupun kantor) **WAJIB** melewati dua lapis penyuntingan dengan memuat skill berikut:
+
+1. **Skill `humanizer` (Adaptasi Bahasa Indonesia Alami & Formal):**
+   - Buang seluruh pola khas AI tanpa menghapus atau mengubah satu pun fakta, angka, kutipan, tanggal, maupun istilah teknis: kontras panggung (*"bukan sekadar X, melainkan Y"*), pembuka klise (*"di era modern/digital saat ini..."*), penutup dramatis satu kalimat, triad paksaan (selalu tiga poin/contoh sejajar), pemakaian em-dash atau en-dash, serta label tebal mekanis di setiap awal kalimat.
+   - Tulis ulang dalam bahasa Indonesia formal yang wajar, lugas, sesuai PUEBI/KBBI, dengan variasi panjang kalimat yang natural seperti tulisan manusia.
+2. **Skill `antislop-copywriting` (bersama inti `antislop` bila terpasang):**
+   - Bersihkan judul, subbab, abstrak/ringkasan, dan penutup dari kosakata kosong AI (*"komprehensif"*, *"holistik"*, *"transformatif"*, *"sinergi"*, *"tonggak penting"*, *"lanskap"* abstrak) serta inflasi klaim tanpa bukti nyata.
+   - Jangan menambah fakta/klaim baru saat menyunting (`SOURCE_LOCK`), dan jangan mensterilkan teks secara berlebihan hingga kehilangan kejelasan maksud penulis.
+
+*(Jika salah satu skill belum terpasang di lingkungan pengguna, terapkan seluruh prinsip inti di atas secara manual dan laporkan secara jujur.)*
 
 ## 3. Preset Modular & Struktur per Kategori
 
@@ -74,7 +88,9 @@ Semua skrip ada di `scripts/` dan berjalan dengan Python Standard Library saja (
    ```bash
    python scripts/inspect_docx.py contoh-resmi.docx --export-preset presets/custom.json --category kuliah
    ```
-2. **Susun Naskah & Bangun `.docx` Native** (mendukung inline `*miring*` untuk istilah asing/judul buku, `**tebal**`, dan `` `kode` ``; skema lengkap di [references/qa-rubric-and-ooxml.md](references/qa-rubric-and-ooxml.md)):
+2. **Sunting Prosa Wajib (`humanizer` Indonesia + `antislop-copywriting`):**
+   - Muat skill `humanizer` dan `antislop-copywriting`, lalu poles seluruh draf naskah agar bebas pola/klise AI, bebas em/en-dash, dan terbaca alami dalam bahasa Indonesia formal sebelum masuk ke tahap kompilasi `.docx`.
+3. **Susun Naskah & Bangun `.docx` Native** (mendukung inline `*miring*` untuk istilah asing/judul buku, `**tebal**`, dan `` `kode` ``; skema lengkap di [references/qa-rubric-and-ooxml.md](references/qa-rubric-and-ooxml.md)):
    - Jalur JSON langsung (paling presisi untuk Cover/Kop/TTD):
      ```bash
      python scripts/build_docx.py --spec spec.json --output hasil.docx --preset akademik-id
@@ -83,13 +99,13 @@ Semua skrip ada di `scripts/` dan berjalan dengan Python Standard Library saja (
      ```bash
      python scripts/md_to_spec.py naskah.md --output spec.json --build-docx hasil.docx --preset akademik-id
      ```
-3. **Jalankan Audit 5-Tier QA Otomatis (Wajib `Exit Code 0`):**
+4. **Jalankan Audit 5-Tier QA Otomatis (Wajib `Exit Code 0`):**
    ```bash
    python scripts/audit_docx.py hasil.docx --preset akademik-id --doc-type makalah
    ```
    - Cek Tier 1 (Structural OOXML, `w:titlePg`, native TOC/PAGE, nol enter kosong berulang, konsistensi penomoran subbab), Tier 2 (Format kertas/margin/font/spasi, posisi & urutan nomor caption Tabel/Gambar), Tier 3 (Konten, placeholder, nol em/en-dash, bebas klise), Tier 4 (Sitasi APA & IEEE <-> Daftar Pustaka + urutan alfabetis APA), Tier 5 (Visual: bila `soffice` absen, lapor jujur `VISUAL_QA = NOT_AVAILABLE`).
    - Jika `audit_docx.py` mengembalikan `Exit Code 1`, perbaiki penyebabnya dan jalankan ulang sampai lulus `Exit Code 0`.
-4. **Perbaikan Dokumen Word Lama (Non-Destruktif):**
+5. **Perbaikan Dokumen Word Lama (Non-Destruktif):**
    ```bash
    python scripts/repair_docx.py sumber.docx --output sumber-rapi.docx --preset akademik-id
    python scripts/audit_docx.py sumber-rapi.docx --preset akademik-id
