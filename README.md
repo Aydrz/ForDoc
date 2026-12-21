@@ -27,7 +27,7 @@
 <p>
   <a href="https://github.com/Aydrz/ForDoc/releases/latest"><img src="https://img.shields.io/badge/Download-Releases_%26_Skill_ZIPs-1B365D?style=for-the-badge&logo=github&logoColor=FFFFFF" alt="Download ForDoc Skill ZIPs" /></a>
   &nbsp;
-  <a href="https://github.com/Aydrz/ForDoc/releases/download/v1.0.0/fordoc-promo.mp4"><img src="https://img.shields.io/badge/Watch-Promo_Video_(25s)-B83227?style=for-the-badge" alt="Watch ForDoc Promo Video" /></a>
+  <a href="https://github.com/Aydrz/ForDoc/releases/download/v1.2.0/fordoc-promo.mp4"><img src="https://img.shields.io/badge/Watch-Promo_Video_(20s)-B83227?style=for-the-badge" alt="Watch ForDoc Promo Video" /></a>
 </p>
 
 <p>
@@ -48,13 +48,13 @@ Instead of letting AI agents guess margins, invent citations, or write fragile `
 ## Promo preview
 
 <p align="center">
-  <a href="https://github.com/Aydrz/ForDoc/releases/download/v1.0.0/fordoc-promo.mp4">
-    <img src="docs/media/fordoc-preview.gif" alt="ForDoc 25-second promo video preview" width="100%" />
+  <a href="https://github.com/Aydrz/ForDoc/releases/download/v1.2.0/fordoc-promo.mp4">
+    <img src="docs/media/fordoc-preview.gif" alt="ForDoc v0.2.0 20-second promo video preview" width="100%" />
   </a>
 </p>
 
 <p align="center">
-  <sub>25-second animated preview. Click to watch or download the 1080p HD MP4 with audio (<a href="https://github.com/Aydrz/ForDoc/releases/download/v1.0.0/fordoc-promo.mp4">Direct HD MP4</a> | <a href="docs/media/fordoc-promo.mp4">Repository MP4</a> | <a href="https://github.com/Aydrz/ForDoc/releases/latest">Release Assets</a>).</sub>
+  <sub>20-second animated preview (800x450 GIF, 0.98 MB). Click to watch or download the 1080p HD MP4 with audio (2.02 MB): <a href="https://github.com/Aydrz/ForDoc/releases/download/v1.2.0/fordoc-promo.mp4">Direct HD MP4</a> | <a href="docs/media/fordoc-promo.mp4">Repository MP4</a> | <a href="https://github.com/Aydrz/ForDoc/releases/latest">Release v1.2.0 Assets</a>.</sub>
 </p>
 
 ## Why ForDoc
