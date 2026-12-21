@@ -16,7 +16,7 @@
 </p>
 
 <p>
-  <a href="https://github.com/Aydrz/ForDoc/releases/latest"><img src="https://img.shields.io/badge/Skill-v0.1-1E6BF1?style=flat-square&logo=github&logoColor=FFFFFF" alt="ForDoc v0.1" /></a>
+  <a href="https://github.com/Aydrz/ForDoc/releases/latest"><img src="https://img.shields.io/badge/Skill-v0.1.1-1E6BF1?style=flat-square&logo=github&logoColor=FFFFFF" alt="ForDoc v0.1.1" /></a>
   <img src="https://img.shields.io/badge/Python-3.9%2B_Zero_Pip_Deps-141619?style=flat-square&logo=python&logoColor=FFFFFF" alt="Python 3.9+ Zero Pip Deps" />
   <img src="https://img.shields.io/badge/Bundled_Skills-5_MIT_Skills-1B365D?style=flat-square" alt="5 Bundled MIT Skills" />
   <img src="https://img.shields.io/badge/QA-5--Tier_OOXML_Audit-B83227?style=flat-square" alt="5-Tier OOXML Audit" />
@@ -25,7 +25,7 @@
 </p>
 
 <p>
-  <a href="https://github.com/Aydrz/ForDoc/releases/latest"><img src="https://img.shields.io/badge/Download-ForDoc_v0.1_Skill_ZIP-1B365D?style=for-the-badge&logo=github&logoColor=FFFFFF" alt="Download ForDoc Skill ZIP" /></a>
+  <a href="https://github.com/Aydrz/ForDoc/releases/latest"><img src="https://img.shields.io/badge/Download-ForDoc_v0.1.1_Skill_ZIP-1B365D?style=for-the-badge&logo=github&logoColor=FFFFFF" alt="Download ForDoc Skill ZIP" /></a>
   &nbsp;
   <a href="https://github.com/Aydrz/ForDoc/releases/download/v1.0.0/fordoc-promo.mp4"><img src="https://img.shields.io/badge/Watch-Promo_Video_(25s)-B83227?style=for-the-badge" alt="Watch ForDoc Promo Video" /></a>
 </p>
@@ -168,7 +168,7 @@ npx skills add Aydrz/ForDoc
 
 ### Option 2: Download the Release ZIP
 
-Download `ForDoc-v0.1-Skill.zip` (core skill) or `ForDoc-v0.1-Full-Suite.zip` (all 5 bundled skills) from [GitHub Releases](https://github.com/Aydrz/ForDoc/releases/latest) and extract into your assistant's skills directory. *(Note: skill version `v0.1` is published under repository release tag `v1.0.0`.)*
+Download `ForDoc-v0.1.1-Skill.zip` (core skill) or `ForDoc-v0.1.1-Full-Suite.zip` (all 5 bundled skills) from [GitHub Releases](https://github.com/Aydrz/ForDoc/releases/latest) and extract into your assistant's skills directory. *(Note: skill version `v0.1.1` is published under repository release tag `v1.1.0` and `@aydrz/fordoc@0.1.1`.)*
 
 ### Option 3: Copy manually from source
 
