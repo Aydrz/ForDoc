@@ -50,6 +50,16 @@ AI_CLICHES = [
     "it is important to note that",
 ]
 
+VAGUE_ACADEMIC_RE = re.compile(
+    r"\b(?:dan\s+lain-lain|dan\s+sebagainya|yang\s+sebesar-besarnya|dll\.|dsb\.)\b",
+    re.IGNORECASE,
+)
+OLD_LATIN_NOTE_RE = re.compile(r"\b(?:op\.?\s*cit\.?|loc\.?\s*cit\.?)\b", re.IGNORECASE)
+BIB_TITLE_RE = re.compile(
+    r"(?:^H\.\s+[A-Z]|(?:^|[\s,])(?:Prof\.|Dr\.|Ir\.|Drs\.|Dra\.|Hj\.|S\.Kom\.|S\.Pd\.|S\.T\.|S\.E\.|S\.H\.|M\.Kom\.|M\.Pd\.|M\.Si\.|M\.T\.|M\.Ag\.|Ph\.D\.))",
+)
+VALID_END_ABBR_RE = re.compile(r"(?:\bet\s+al\.|\bdkk\.|\bt\.t\.|\bt\.p\.|\bt\.th\.|\.{3})$", re.IGNORECASE)
+
 PLACEHOLDER_RE = re.compile(r"\[(?:DIISI[^]]*|DATA CONTOH|SAMPLE DATA|SCREENSHOT REQUIRED[^]]*)\]")
 MANUAL_TOC_RE = re.compile(r".{3,}\.{5,}\s*\d+\s*$")
 CITATION_PAREN_RE = re.compile(r"\(([A-Z][A-Za-z'`-]+(?:\s+(?:&|dan|and)\s+[A-Z][A-Za-z'`-]+|\s+et\s+al\.)?),\s*(\d{4}[a-z]?)\)")
@@ -264,7 +274,7 @@ def audit_docx(
         line_counts: collections.Counter[int] = collections.Counter()
         for p in paragraphs:
             st = _p_style(p)
-            if st == "CodeBlock":
+            if st in ("CodeBlock", "BlockQuote", "FootnoteText"):
                 continue
             ppr = p.find(f"{W}pPr")
             if ppr is not None:
@@ -365,10 +375,27 @@ def audit_docx(
                     f"Nomor urut caption {lbl} tidak berurutan/duplikat: ditemukan {nums}, seharusnya {expected}."
                 )
 
+        # PUEBI rule: headings and table/figure captions must NOT end with a trailing period
+        trailing_period_headings: list[str] = []
+        for h in headings:
+            htxt = _p_text(h).strip()
+            if htxt.endswith(".") and not VALID_END_ABBR_RE.search(htxt):
+                trailing_period_headings.append(htxt[:60])
+        for el in body_children:
+            if el.tag == f"{W}p":
+                txt = _p_text(el).strip()
+                if CAPTION_NUM_RE.match(txt) and txt.endswith(".") and not VALID_END_ABBR_RE.search(txt):
+                    trailing_period_headings.append(txt[:60])
+        if trailing_period_headings:
+            t2["warnings"].append(
+                f"Judul bab/subbab/caption tidak diakhiri titik (PUEBI): {trailing_period_headings[:5]}"
+            )
+
         t2["metrics"] = {
             "dominant_font": dom_font,
             "dominant_size_pt": (dom_sz / 2.0) if dom_sz else None,
             "dominant_line_spacing": round(dom_line / 240.0, 2) if dom_line else None,
+            "trailing_period_headings": trailing_period_headings,
         }
         if t2["failures"]:
             t2["status"] = "FAIL"
@@ -382,6 +409,24 @@ def audit_docx(
         en_dashes = full_text.count("\u2013")
         low_full = full_text.lower()
         cliche_hits = [c for c in AI_CLICHES if c in low_full]
+        vague_hits = sorted(set(m.group(0).lower() for m in VAGUE_ACADEMIC_RE.finditer(full_text))) if dtype in ("makalah", "laporan", "artikel", "tugas") else []
+
+        # Inspect footnotes text as well for obsolete op.cit./loc.cit.
+        fn_root = parsed_parts.get("word/footnotes.xml")
+        fn_texts: list[str] = []
+        fn_ids_defined: set[int] = set()
+        if fn_root is not None:
+            for fn_el in fn_root.findall(f"{W}footnote"):
+                raw_id = fn_el.attrib.get(f"{W}id", "")
+                try:
+                    fid = int(raw_id)
+                except ValueError:
+                    continue
+                if fid >= 1:
+                    fn_ids_defined.add(fid)
+                    fn_texts.append("".join(t.text or "" for t in fn_el.iter(f"{W}t")).strip())
+        notes_blob = full_text + "\n" + "\n".join(fn_texts)
+        old_latin_hits = sorted(set(m.group(0) for m in OLD_LATIN_NOTE_RE.finditer(notes_blob)))
 
         if len(words) < 10:
             t3["failures"].append(f"Konten dokumen terlalu kosong ({len(words)} kata).")
@@ -391,6 +436,14 @@ def audit_docx(
             )
         if cliche_hits:
             t3["warnings"].append(f"Frasa klise AI terdeteksi: {', '.join(cliche_hits)}")
+        if vague_hits:
+            t3["warnings"].append(
+                f"Frasa tak spesifik dalam karya ilmiah ({', '.join(vague_hits)}); ganti dengan rincian konkret."
+            )
+        if old_latin_hits:
+            t3["warnings"].append(
+                f"Singkatan catatan kaki usang ({', '.join(old_latin_hits)}); gunakan 'Ibid.' atau gaya short-title (Nama Belakang, Judul Singkat, hlm. X)."
+            )
         if placeholders:
             t3["warnings"].append(
                 f"Terdapat {len(placeholders)} placeholder yang masih perlu dilengkapi pengguna: {placeholders[:5]}"
@@ -402,6 +455,8 @@ def audit_docx(
             "em_dash_count": em_dashes,
             "en_dash_count": en_dashes,
             "cliche_hits": cliche_hits,
+            "vague_academic_phrases": vague_hits,
+            "obsolete_footnote_markers": old_latin_hits,
         }
         if t3["failures"]:
             t3["status"] = "FAIL"
@@ -468,20 +523,55 @@ def audit_docx(
             if missing_ieee:
                 t4["failures"].append(f"Sitasi IEEE berikut belum muncul di Daftar Pustaka: {', '.join(missing_ieee)}")
 
-        # Alphabetical order check for APA bibliography (skip if IEEE [1] numeric style)
+        # Native OOXML footnotes cross-check
+        fn_refs_in_doc: list[int] = []
+        for fnr in doc_root.iter(f"{W}footnoteReference"):
+            rid = fnr.attrib.get(f"{W}id", "")
+            if rid.isdigit():
+                fn_refs_in_doc.append(int(rid))
+        missing_fn_defs = sorted(set(fn_refs_in_doc) - fn_ids_defined)
+        if missing_fn_defs:
+            t4["failures"].append(
+                f"Referensi catatan kaki tidak memiliki definisi pada word/footnotes.xml: {missing_fn_defs}"
+            )
+        if fn_refs_in_doc and not bib_entries and dtype in ("makalah", "laporan", "artikel"):
+            t4["warnings"].append(
+                "Dokumen memakai catatan kaki rujukan, tetapi Daftar Pustaka belum ditemukan."
+            )
+
+        # Alphabetical order check for APA/Indonesian bibliography (skip IEEE [1] & repeat-author dashes; ignore Arabic 'al-')
         apa_sorted_ok = True
         if len(bib_entries) >= 2 and not ieee_bib_ids:
-            keys = [e.strip().lower() for e in bib_entries]
-            if keys != sorted(keys):
+            sortable = [
+                re.sub(r"^(?:al-|el-)", "", e.strip(), flags=re.IGNORECASE).lower()
+                for e in bib_entries
+                if not re.match(r"^[-_]{3,}", e.strip())
+            ]
+            if len(sortable) >= 2 and sortable != sorted(sortable):
                 apa_sorted_ok = False
                 t4["warnings"].append("Daftar Pustaka gaya APA belum terurut alfabetis A-Z.")
+
+        # Academic titles in bibliography author names (prohibited across Indonesian academic style guides)
+        bib_title_hits = [
+            e[:60]
+            for e in bib_entries
+            if BIB_TITLE_RE.search(
+                re.split(r"\(\s*(?:\d{4}|t\.th\.|n\.d\.)", e, maxsplit=1, flags=re.IGNORECASE)[0][:80]
+            )
+        ]
+        if bib_title_hits:
+            t4["warnings"].append(
+                f"Gelar akademik terdeteksi pada nama penulis di Daftar Pustaka (hapus gelar): {bib_title_hits[:3]}"
+            )
 
         t4["metrics"] = {
             "apa_citations_found": len(citations),
             "ieee_citations_found": len(ieee_nums),
+            "footnotes_found": len(fn_refs_in_doc),
             "bibliography_entries": len(bib_entries),
             "unmatched_citations": missing_in_bib + missing_ieee,
             "apa_alphabetical_ok": apa_sorted_ok,
+            "bib_academic_titles": bib_title_hits,
         }
         if t4["failures"]:
             t4["status"] = "FAIL"

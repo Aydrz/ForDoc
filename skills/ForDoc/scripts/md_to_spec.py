@@ -56,7 +56,12 @@ def markdown_to_spec(md_text: str) -> dict[str, Any]:
     meta, body = _parse_frontmatter(md_text)
     category = meta.get("category", "kuliah").lower()
     doc_type = meta.get("doc_type", "makalah" if category == "kuliah" else "kantor").lower()
-    preset = meta.get("preset") or ("kantor-dinas-id" if category == "kantor" else "akademik-id")
+    default_preset = (
+        "kantor-dinas-id"
+        if category == "kantor"
+        else ("artikel-jurnal-id" if doc_type == "artikel" else "akademik-id")
+    )
+    preset = meta.get("preset") or default_preset
 
     spec: dict[str, Any] = {
         "category": category,
@@ -193,6 +198,15 @@ def markdown_to_spec(md_text: str) -> dict[str, Any]:
             i += 1
             continue
 
+        # Blockquote (> ...)
+        if stripped.startswith(">"):
+            q_lines: list[str] = []
+            while i < n and lines[i].strip().startswith(">"):
+                q_lines.append(lines[i].strip()[1:].strip())
+                i += 1
+            current_target.append({"type": "blockquote", "text": " ".join(q_lines)})
+            continue
+
         # Bullet list
         if BULLET_RE.match(stripped):
             items: list[str] = []
@@ -220,6 +234,7 @@ def markdown_to_spec(md_text: str) -> dict[str, Any]:
                 not nxt
                 or nxt.startswith("#")
                 or nxt.startswith("```")
+                or nxt.startswith(">")
                 or BULLET_RE.match(nxt)
                 or NUM_LIST_RE.match(nxt)
                 or IMG_RE.match(nxt)

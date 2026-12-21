@@ -487,13 +487,14 @@ Penggunaan indeks yang tepat menurunkan latensi pembacaan tanpa mengubah struktu
         self.assertEqual(rep_bad["tiers"]["tier2_format"]["status"], "FAIL")
         self.assertIn("[3]", rep_bad["tiers"]["tier4_source"]["metrics"]["unmatched_citations"])
 
-    def test_10_all_four_bundled_examples_build_and_audit_pass(self) -> None:
-        """All 4 bundled example JSON files in examples/ must build cleanly and pass 5-Tier QA."""
+    def test_10_all_bundled_examples_build_and_audit_pass(self) -> None:
+        """All 5 bundled example JSON files in examples/ must build cleanly and pass 5-Tier QA."""
         expected_examples = [
             "01-tugas-kuliah.json",
             "02-makalah-akademik.json",
             "03-nota-dinas-kantor.json",
             "04-bast-kantor.json",
+            "05-artikel-jurnal-id.json",
         ]
         for fname in expected_examples:
             ex_path = EXAMPLES_DIR / fname
@@ -579,6 +580,153 @@ Penggunaan indeks yang tepat menurunkan latensi pembacaan tanpa mengubah struktu
         rep_mismatch = audit_docx(out_split, preset_ref="akademik-id", doc_type="laporan")
         self.assertFalse(rep_mismatch["summary"]["passed"])
         self.assertEqual(rep_mismatch["tiers"]["tier1_structural"]["status"], "FAIL")
+
+    def test_12_blockquote_abstract_b5_and_artikel_jurnal_preset(self) -> None:
+        """Verify native blockquote, abstract + keywords, Markdown > quotes, artikel-jurnal-id preset, and B5 paper geometry."""
+        md_art = """---
+category: kuliah
+doc_type: artikel
+title: Kajian Tata Tulis Ilmiah
+author: Penulis Uji
+---
+
+# Kajian Tata Tulis Ilmiah
+
+## Pendahuluan
+
+Tulisan ilmiah memerlukan kejelasan struktur kalimat dan konsistensi rujukan (Keraf, 2004).
+
+> Kutipan langsung panjang yang terdiri atas banyak kata ditulis terpisah dengan spasi tunggal dan menjorok ke dalam tanpa tanda kutip ganda.
+
+## Simpulan
+
+Penerapan kaidah ejaan meningkatkan keterbacaan naskah (Keraf, 2004).
+
+# DAFTAR PUSTAKA
+
+- Keraf, G. (2004). *Komposisi*. Ende: Nusa Indah.
+"""
+        spec = markdown_to_spec(md_art)
+        self.assertEqual(spec["preset"], "artikel-jurnal-id")
+        self.assertTrue(any(b.get("type") == "blockquote" for b in spec["blocks"]))
+        spec["blocks"].insert(
+            0,
+            {
+                "type": "abstract",
+                "heading": "ABSTRAK",
+                "text": "Ringkasan padat mengenai penerapan kaidah bahasa baku pada penulisan artikel jurnal.",
+                "keywords": ["artikel ilmiah", "PUEBI", "kutipan"],
+            },
+        )
+        out_art = self.tmp / "artikel.docx"
+        build_docx(spec, "artikel-jurnal-id", out_art)
+        rep = audit_docx(out_art, preset_ref="artikel-jurnal-id", doc_type="artikel")
+        self.assertTrue(rep["summary"]["passed"], json.dumps(rep, indent=2))
+        self.assertEqual(rep["summary"]["warnings"], 0, json.dumps(rep, indent=2))
+
+        with zipfile.ZipFile(out_art, "r") as zf:
+            doc_xml = zf.read("word/document.xml").decode("utf-8")
+            self.assertIn('w:pStyle w:val="BlockQuote"', doc_xml)
+            self.assertIn("Kata Kunci: ", doc_xml)
+
+        # Verify B5 paper size support
+        b5_preset = json.loads((REPO_ROOT / "skills" / "ForDoc" / "presets" / "artikel-jurnal-id.json").read_text(encoding="utf-8"))
+        b5_preset["id"] = "test-b5"
+        b5_preset["paper"] = "B5"
+        b5_path = self.tmp / "b5.json"
+        b5_path.write_text(json.dumps(b5_preset, indent=2), encoding="utf-8")
+        out_b5 = self.tmp / "b5.docx"
+        build_docx(spec, b5_path, out_b5)
+        rep_b5 = audit_docx(out_b5, preset_ref=b5_path, doc_type="artikel")
+        self.assertTrue(rep_b5["summary"]["passed"], json.dumps(rep_b5, indent=2))
+
+    def test_13_native_ooxml_footnotes_xml_and_tier4_audit(self) -> None:
+        """Inline [^footnote] generates valid OOXML word/footnotes.xml, relationships, and passes Tier 4 audit."""
+        spec = {
+            "category": "kuliah",
+            "doc_type": "makalah",
+            "title": "Makalah Berbasis Catatan Kaki",
+            "chapters": [
+                {
+                    "title": "BAB I PENDAHULUAN",
+                    "blocks": [
+                        {"type": "heading", "level": 2, "text": "1.1 Latar Belakang"},
+                        {
+                            "type": "paragraph",
+                            "text": (
+                                "Tradisi ilmiah menekankan pencantuman sumber secara jujur dan runtut."
+                                "[^Harun Nasution, *Filsafat Agama* (Jakarta: Bulan Bintang, 1975), hlm. 14.] "
+                                "Rujukan ulang langsung cukup memakai singkatan baku.[^Ibid., hlm. 22.]"
+                            ),
+                        },
+                    ],
+                }
+            ],
+            "references": [
+                "al-Ghazali, Abu Hamid. (t.th.). *Ihya Ulum al-Din*. Kairo: Dar al-Fikr.",
+                "Nasution, Harun. (1975). *Filsafat Agama*. Jakarta: Bulan Bintang.",
+            ],
+        }
+        out_fn = self.tmp / "footnotes.docx"
+        build_docx(spec, "akademik-id", out_fn)
+
+        with zipfile.ZipFile(out_fn, "r") as zf:
+            names = set(zf.namelist())
+            self.assertIn("word/footnotes.xml", names)
+            fn_xml = zf.read("word/footnotes.xml").decode("utf-8")
+            self.assertIn('w:id="1"', fn_xml)
+            self.assertIn('w:id="2"', fn_xml)
+            self.assertIn("Filsafat Agama", fn_xml)
+            self.assertIn("Ibid., hlm. 22.", fn_xml)
+            rels_xml = zf.read("word/_rels/document.xml.rels").decode("utf-8")
+            self.assertIn("footnotes.xml", rels_xml)
+            ct_xml = zf.read("[Content_Types].xml").decode("utf-8")
+            self.assertIn("footnotes+xml", ct_xml)
+
+        rep = audit_docx(out_fn, preset_ref="akademik-id", doc_type="makalah")
+        self.assertTrue(rep["summary"]["passed"], json.dumps(rep, indent=2))
+        self.assertEqual(rep["tiers"]["tier4_source"]["metrics"]["footnotes_found"], 2)
+        self.assertTrue(rep["tiers"]["tier4_source"]["metrics"]["apa_alphabetical_ok"])
+
+    def test_14_puebi_rules_trailing_period_vague_phrases_and_bib_titles(self) -> None:
+        """audit_docx warns on trailing period in headings/captions, vague phrases (dan lain-lain), op.cit., and academic titles in bibliography."""
+        spec = {
+            "category": "kuliah",
+            "doc_type": "makalah",
+            "title": "Uji Peringatan Kaidah PUEBI",
+            "chapters": [
+                {
+                    "title": "BAB I PENDAHULUAN",
+                    "blocks": [
+                        {"type": "heading", "level": 2, "text": "1.1 Latar Belakang."},
+                        {
+                            "type": "paragraph",
+                            "text": (
+                                "Sistem ini mendukung fitur pemantauan, pencatatan, dan lain-lain sesuai kebutuhan."
+                                "[^Nasution, op. cit., hlm. 10.]"
+                            ),
+                        },
+                        {
+                            "type": "table",
+                            "caption": "Tabel 1.1 Ringkasan Data Uji.",
+                            "headers": ["Item", "Nilai"],
+                            "rows": [["A", "10"]],
+                        },
+                    ],
+                }
+            ],
+            "references": [
+                "Prof. Dr. Harun Nasution. (1975). *Filsafat Agama*. Jakarta: Bulan Bintang."
+            ],
+        }
+        out_p = self.tmp / "puebi_warn.docx"
+        build_docx(spec, "akademik-id", out_p)
+        rep = audit_docx(out_p, preset_ref="akademik-id", doc_type="makalah")
+        self.assertTrue(rep["summary"]["passed"])  # warnings do not break build
+        self.assertGreaterEqual(len(rep["tiers"]["tier2_format"]["metrics"]["trailing_period_headings"]), 2)
+        self.assertIn("dan lain-lain", rep["tiers"]["tier3_content"]["metrics"]["vague_academic_phrases"])
+        self.assertTrue(rep["tiers"]["tier3_content"]["metrics"]["obsolete_footnote_markers"])
+        self.assertTrue(rep["tiers"]["tier4_source"]["metrics"]["bib_academic_titles"])
 
 
 if __name__ == "__main__":

@@ -16,7 +16,7 @@
 </p>
 
 <p>
-  <a href="https://github.com/Aydrz/ForDoc/releases/latest"><img src="https://img.shields.io/badge/Skill-v0.1.1-1E6BF1?style=flat-square&logo=github&logoColor=FFFFFF" alt="ForDoc v0.1.1" /></a>
+  <a href="https://github.com/Aydrz/ForDoc/releases/latest"><img src="https://img.shields.io/badge/Skill-v0.2.0-1E6BF1?style=flat-square&logo=github&logoColor=FFFFFF" alt="ForDoc v0.2.0" /></a>
   <img src="https://img.shields.io/badge/Python-3.9%2B_Zero_Pip_Deps-141619?style=flat-square&logo=python&logoColor=FFFFFF" alt="Python 3.9+ Zero Pip Deps" />
   <img src="https://img.shields.io/badge/Bundled_Skills-5_MIT_Skills-1B365D?style=flat-square" alt="5 Bundled MIT Skills" />
   <img src="https://img.shields.io/badge/QA-5--Tier_OOXML_Audit-B83227?style=flat-square" alt="5-Tier OOXML Audit" />
@@ -25,7 +25,7 @@
 </p>
 
 <p>
-  <a href="https://github.com/Aydrz/ForDoc/releases/latest"><img src="https://img.shields.io/badge/Download-ForDoc_v0.1.1_Skill_ZIP-1B365D?style=for-the-badge&logo=github&logoColor=FFFFFF" alt="Download ForDoc Skill ZIP" /></a>
+  <a href="https://github.com/Aydrz/ForDoc/releases/latest"><img src="https://img.shields.io/badge/Download-ForDoc_v0.2.0_Skill_ZIP-1B365D?style=for-the-badge&logo=github&logoColor=FFFFFF" alt="Download ForDoc Skill ZIP" /></a>
   &nbsp;
   <a href="https://github.com/Aydrz/ForDoc/releases/download/v1.0.0/fordoc-promo.mp4"><img src="https://img.shields.io/badge/Watch-Promo_Video_(25s)-B83227?style=for-the-badge" alt="Watch ForDoc Promo Video" /></a>
 </p>
@@ -60,7 +60,7 @@ Instead of letting AI agents guess margins, invent citations, or write fragile `
 ## Why ForDoc
 
 - **Mandatory 3-skill prose gate:** Drafts pass through `humanizer` (natural Indonesian and English phrasing), `antislop-copywriting` (buzzword and hype removal), and `stop-slop` (active voice, no filler adverbs, `>= 35/50` rubric) before `.docx` compilation.
-- **Native OOXML layouts:** Writes real WordprocessingML (`Heading1..3`, `nextPage` section breaks, uniform bottom-center `footer_center` pagination or optional `<w:titlePg/>` split numbering, right-aligned academic preface signatures, native `{ TOC }` and `PAGE` fields, `<w:tblHeader/>`, `<w:cantSplit/>`, and `<w:updateFields w:val="true"/>`).
+- **Native OOXML layouts:** Writes real WordprocessingML (`Heading1..3`, `nextPage` section breaks, uniform bottom-center `footer_center` pagination or optional `<w:titlePg/>` split numbering, right-aligned academic preface signatures, `blockquote` long quotes, `abstract` + keywords blocks, native OOXML footnotes via `[^...]` -> `word/footnotes.xml`, native `{ TOC }` and `PAGE` fields, `<w:tblHeader/>`, `<w:cantSplit/>`, and `<w:updateFields w:val="true"/>`).
 - **Separate academic and office tracks:** Assignments (`Tugas`) and official letters (`Surat`, `Nota Dinas`, `BAST`) stay clean without unwanted covers or `BAB I-III` chapters.
 - **Zero external Python dependencies:** Every script under `skills/ForDoc/scripts/` runs on Python 3.9+ (Windows, macOS, Linux, CI) without `python-docx` or `lxml`.
 - **No fabricated citations (`SOURCE_LOCK`):** Invented authors, DOIs, letter numbers, or metrics are blocked; missing details are marked with `[DIISI PENGGUNA: ...]`.
@@ -73,7 +73,8 @@ When a request omits either the category or the concrete document type, an agent
 | :--- | :--- | :--- | :--- | :--- |
 | Academic (`Kuliah`) | Assignments (`Tugas`) | Essay, analysis, resume, review, case study, exam answers | `akademik-id` | Flat layout with identity header; no forced cover, TOC, or chapters unless requested. |
 | Academic (`Kuliah`) | Papers (`Makalah`) | Course papers, seminar papers | `akademik-id` | Unnumbered cover, `lowerRoman` front matter (right-aligned preface signature, 1.5 TOC), uniform bottom-center (`footer_center`) chapter pagination, A-Z bibliography. |
-| Academic (`Kuliah`) | Academic reports (`Laporan`) | Lab reports, internship/PKL reports, proposals, theses | `akademik-id` / `internasional-apa-ieee` | Multi-chapter OOXML structure, sequential `Tabel`/`Gambar` captions, `Courier New 11 pt` code blocks. |
+| Academic (`Kuliah`) | Journal articles (`Artikel Ilmiah`) | Research articles, conceptual journal papers | `artikel-jurnal-id` | Flat article layout (A4 `3-3-3-3 cm`, `1.5x` spacing), title (5-15 words), author without academic degrees, 1-spacing `abstract` + 3-5 keywords, bibliography. |
+| Academic (`Kuliah`) | Academic reports (`Laporan`) | Lab reports, internship/PKL reports, proposals, theses, dissertations | `akademik-id` / `internasional-apa-ieee` | Multi-chapter OOXML structure (`A4`/`B5`/`F4`/`Letter`), sequential `Tabel`/`Gambar` captions, `blockquote`, native `[^footnote]`, `Courier New 11 pt` code blocks. |
 | Office (`Kantor`) | Letters and memos (`Surat`) | Official letters (`Surat Resmi`), `Nota Dinas`, assignment letters, invitations | `kantor-dinas-id` / `kantor-f4-dinas` | Double-rule letterhead (`kop surat`), aligned `Nomor/Lampiran/Perihal` block, recipient block, right-aligned signature. |
 | Office (`Kantor`) | Minutes and handover (`Administrasi`) | Handover minutes (`BAST`), meeting minutes (`Notulen`), internal memos, SPPD | `kantor-dinas-id` / `kantor-f4-dinas` | Party and item tables plus side-by-side 2-column signature blocks (`Pihak Pertama` and `Pihak Kedua`). |
 | Office (`Kantor`) | Work documents (`Laporan Kerja`) | Progress reports, project proposals, SOPs, terms of reference (`KAK/TOR`) | `kantor-dinas-id` | Clean executive layout, bordered progress tables, formal approval block. |
@@ -84,7 +85,7 @@ All five tools live in `skills/ForDoc/scripts/` and share `ooxml_core.py` (Pytho
 
 | Script | Purpose | Capabilities |
 | :--- | :--- | :--- |
-| `scripts/build_docx.py` | Native `.docx` builder | Compiles JSON specs and presets into Word-ready `.docx` with inline `*italic*`, `**bold**`, `` `code` ``, PNG/JPEG figures, letterheads, tables, code blocks, and 1- or 2-column signatures. |
+| `scripts/build_docx.py` | Native `.docx` builder | Compiles JSON specs and presets into Word-ready `.docx` with inline `*italic*`, `**bold**`, `` `code` ``, `[^footnote]` (`word/footnotes.xml`), `blockquote`, `abstract`, PNG/JPEG figures, letterheads, tables, code blocks, and 1- or 2-column signatures. |
 | `scripts/inspect_docx.py` | Template style extractor | Reads an existing `.docx` template from a campus or office and exports paper size, margins (cm), font family/size, line spacing, indents, and `w:titlePg` rules to a reusable JSON preset. |
 | `scripts/md_to_spec.py` | Markdown-to-DOCX converter | Converts Markdown (YAML frontmatter, `# BAB`, `##`, pipe tables, fenced code, images, lists, `# DAFTAR PUSTAKA`) into `spec.json` and optionally builds `.docx` in one step. |
 | `scripts/audit_docx.py` | 5-tier OOXML auditor | Runs checks across all 5 QA tiers and outputs a readable or `--json` report (`Exit Code 0` on pass, `1` on critical defects). |
@@ -108,7 +109,7 @@ python skills/ForDoc/scripts/audit_docx.py makalah.docx --preset akademik-id --d
 # 5. Repair an existing .docx without overwriting the original
 python skills/ForDoc/scripts/repair_docx.py messy.docx --output messy-repaired.docx --preset kantor-f4-dinas
 
-# 6. Run the automated test suite (11 unittest cases)
+# 6. Run the automated test suite (14 unittest cases)
 python -m unittest discover -s tests -v
 ```
 
@@ -119,6 +120,7 @@ python -m unittest discover -s tests -v
 | Preset ID | Paper | Margins (T-B-L-R) | Body font and spacing | Pagination and style |
 | :--- | :--- | :--- | :--- | :--- |
 | `akademik-id` | A4 (`21.0 x 29.7 cm`) | `4 - 3 - 4 - 3 cm` | Times New Roman `12 pt`, `2.0x` (`1.5x` TOC) | `lowerRoman` front matter, uniform bottom-center (`footer_center`) pagination, right-aligned preface signature, `1.27 cm` indent, APA |
+| `artikel-jurnal-id` | A4 (`21.0 x 29.7 cm`) | `3 - 3 - 3 - 3 cm` | Times New Roman `12 pt`, `1.5x` (`1.0x` abstract) | Flat journal article layout, `footer_center` pagination, 1-spacing `abstract` + 3-5 keywords, APA / footnote support |
 | `kantor-dinas-id` | A4 (`21.0 x 29.7 cm`) | `2.5 - 2.5 - 3.0 - 2.5 cm` | Arial `11 pt`, `1.15x` | Flush-left office paragraphs, double-rule letterhead, 1/2-col signatures |
 | `kantor-f4-dinas` | F4 / Folio (`21.5 x 33.0 cm`) | `2.5 - 2.5 - 3.0 - 2.5 cm` | Arial `11 pt`, `1.15x` | Indonesian government F4/Folio official letter, Nota Dinas, and BAST format |
 | `internasional-apa-ieee` | A4 (`21.0 x 29.7 cm`) | `2.54 cm` all sides | Times New Roman `12 pt`, `2.0x` | 1-inch margins, APA 7th or IEEE `[1]` numeric citation workflows |
@@ -131,6 +133,7 @@ python -m unittest discover -s tests -v
 | [`examples/02-makalah-akademik.json`](examples/02-makalah-akademik.json) | Academic (`makalah`) | `akademik-id` | Cover, `lowerRoman` Kata Pengantar (right-aligned signature) and native TOC, BAB I-III `footer_center` pagination, table, APA bibliography |
 | [`examples/03-nota-dinas-kantor.json`](examples/03-nota-dinas-kantor.json) | Office (`kantor`) | `kantor-f4-dinas` | F4 Folio paper, double-rule letterhead, Nota Dinas metadata grid, single signature |
 | [`examples/04-bast-kantor.json`](examples/04-bast-kantor.json) | Office (`kantor`) | `kantor-dinas-id` | Handover minutes (`BAST`), asset table with header repeat, parallel 2-column signatures |
+| [`examples/05-artikel-jurnal-id.json`](examples/05-artikel-jurnal-id.json) | Academic (`artikel`) | `artikel-jurnal-id` | Indonesian journal article with 1-spacing `abstract` + keywords, `blockquote`, native `[^footnote]`, APA bibliography |
 
 ## Five-tier QA verification
 
@@ -139,9 +142,9 @@ Run `scripts/audit_docx.py` on any built or repaired document:
 | Tier | Scope | Checked rules |
 | :--- | :--- | :--- |
 | Tier 1: Structural | OOXML integrity | Valid ZIP and well-formed XML, semantic `Heading1..3`, preset-matched pagination (`footer_center` without header `PAGE` fields, or `<w:titlePg/>` when configured), native `TOC` and `PAGE` fields, no manual dotted TOC lines, no consecutive empty paragraphs, consistent subheading numbering (`1.1` vs `A.`). |
-| Tier 2: Format | Preset fidelity | Paper size (`A4`/`F4`/`Letter`), exact margins (`+/- 35 twips`), dominant font and size, line spacing, `Tabel` captions above tables, `Gambar` captions below figures, sequential caption numbering. |
-| Tier 3: Content | Prose and hygiene | Word count check, inventory of `[DIISI PENGGUNA: ...]` / `[DATA CONTOH]` placeholders, zero em-dash (`U+2014`) or en-dash (`U+2013`), and AI cliche detection. |
-| Tier 4: Source | `SOURCE_LOCK` | Confirms APA `(Author, 2024)` and IEEE `[1]` in-text citations appear in the bibliography, plus A-Z ordering for APA references. |
+| Tier 2: Format | Preset fidelity | Paper size (`A4`/`B5`/`F4`/`Letter`), exact margins (`+/- 35 twips`), dominant font and size, line spacing, `Tabel` captions above tables, `Gambar` captions below figures, sequential caption numbering, PUEBI warning on trailing periods in headings/captions. |
+| Tier 3: Content | Prose and hygiene | Word count check, inventory of `[DIISI PENGGUNA: ...]` / `[DATA CONTOH]` placeholders, zero em-dash (`U+2014`) or en-dash (`U+2013`), AI cliche detection, vague academic phrase warnings (*"dan lain-lain"*, *"dan sebagainya"*), and obsolete footnote marker warnings (`op. cit.`/`loc. cit.`). |
+| Tier 4: Source | `SOURCE_LOCK` | Confirms APA `(Author, 2024)`, IEEE `[1]`, and native OOXML footnotes (`word/footnotes.xml`) match the bibliography, checks A-Z ordering ignoring Arabic `al-`, and flags academic titles in bibliography author names. |
 | Tier 5: Visual | Layout inspection | Converts `.docx` to PDF via headless LibreOffice (`soffice`) when `--render-dir` is passed; reports `VISUAL_QA = NOT_AVAILABLE` if LibreOffice is absent. |
 
 ## Bundled skill suite and auto-update
@@ -168,7 +171,7 @@ npx skills add Aydrz/ForDoc
 
 ### Option 2: Download the Release ZIP
 
-Download `ForDoc-v0.1.1-Skill.zip` (core skill) or `ForDoc-v0.1.1-Full-Suite.zip` (all 5 bundled skills) from [GitHub Releases](https://github.com/Aydrz/ForDoc/releases/latest) and extract into your assistant's skills directory. *(Note: skill version `v0.1.1` is published under repository release tag `v1.1.0` and `@aydrz/fordoc@0.1.1`.)*
+Download `ForDoc-v0.2.0-Skill.zip` (core skill) or `ForDoc-v0.2.0-Full-Suite.zip` (all 5 bundled skills) from [GitHub Releases](https://github.com/Aydrz/ForDoc/releases/latest) and extract into your assistant's skills directory. *(Note: skill version `v0.2.0` is published under repository release tag `v1.2.0` and `@aydrz/fordoc@0.2.0`.)*
 
 ### Option 3: Copy manually from source
 
@@ -203,17 +206,18 @@ ForDoc/
 │   ├── 01-tugas-kuliah.json
 │   ├── 02-makalah-akademik.json
 │   ├── 03-nota-dinas-kantor.json
-│   └── 04-bast-kantor.json
+│   ├── 04-bast-kantor.json
+│   └── 05-artikel-jurnal-id.json
 ├── .github/workflows/
 │   ├── publish-package.yml             # GitHub Packages publisher (@aydrz/fordoc)
 │   └── sync-companion-skills.yml       # Weekly auto-sync for bundled MIT companion skills
 ├── tests/
-│   └── test_fordoc_engine.py           # 11 stdlib unittest cases
+│   └── test_fordoc_engine.py           # 14 stdlib unittest cases
 └── skills/
     ├── ForDoc/
     │   ├── SKILL.md
-    │   ├── presets/                    # akademik-id, kantor-dinas-id, kantor-f4-dinas, internasional-apa-ieee
-    │   ├── references/                 # category-blueprints.md, qa-rubric-and-ooxml.md
+    │   ├── presets/                    # akademik-id, artikel-jurnal-id, kantor-dinas-id, kantor-f4-dinas, internasional-apa-ieee
+    │   ├── references/                 # indonesian-academic-writing-rules.md, category-blueprints.md, qa-rubric-and-ooxml.md
     │   └── scripts/                    # ooxml_core, build_docx, inspect_docx, md_to_spec, audit_docx, repair_docx
     ├── humanizer/                      # MIT upstream (blader/humanizer)
     ├── antislop/                       # MIT upstream (miqdadbadjuber/anti-slop)

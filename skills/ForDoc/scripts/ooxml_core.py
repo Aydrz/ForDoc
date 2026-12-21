@@ -11,7 +11,7 @@ import json
 import re
 import struct
 from pathlib import Path
-from typing import Any
+from typing import Any, Callable
 from xml.sax.saxutils import escape as _xml_escape
 
 W_NS = "http://schemas.openxmlformats.org/wordprocessingml/2006/main"
@@ -24,6 +24,7 @@ CT_NS = "http://schemas.openxmlformats.org/package/2006/content-types"
 
 PAPER_SIZES_CM: dict[str, tuple[float, float]] = {
     "A4": (21.0, 29.7),
+    "B5": (17.6, 25.0),
     "F4": (21.5, 33.0),
     "LETTER": (21.59, 27.94),
 }
@@ -180,8 +181,22 @@ def run_xml(
 
 
 _INLINE_TOKEN_RE = re.compile(
-    r"(\*\*\*[^*\n]+?\*\*\*|\*\*[^*\n]+?\*\*|\*[^*\n]+?\*|`[^`\n]+?`)"
+    r"(\[\^[^\]]+?\]|\*\*\*[^*\n]+?\*\*\*|\*\*[^*\n]+?\*\*|\*[^*\n]+?\*|`[^`\n]+?`)"
 )
+
+
+def footnote_ref_run_xml(fn_id: int, font_family: str, size_pt: float) -> str:
+    """Build a native OOXML superscript <w:footnoteReference> run."""
+    fam = xml_escape(font_family)
+    sz = pt_to_half_pt(size_pt)
+    return (
+        "<w:r><w:rPr>"
+        '<w:rStyle w:val="FootnoteReference"/>'
+        f'<w:rFonts w:ascii="{fam}" w:hAnsi="{fam}" w:cs="{fam}"/>'
+        f'<w:sz w:val="{sz}"/><w:szCs w:val="{sz}"/>'
+        '<w:vertAlign w:val="superscript"/>'
+        f'</w:rPr><w:footnoteReference w:id="{int(fn_id)}"/></w:r>'
+    )
 
 
 def rich_runs_xml(
@@ -195,8 +210,9 @@ def rich_runs_xml(
     italic: bool = False,
     underline: bool = False,
     color: str = "000000",
+    footnote_cb: Callable[[str], int] | None = None,
 ) -> str:
-    """Parse lightweight inline markdown (***bi***, **bold**, *italic*, `code`) into OOXML <w:r> runs."""
+    """Parse lightweight inline markdown ([^footnote], ***bi***, **bold**, *italic*, `code`) into OOXML <w:r> runs."""
     raw = str(text)
     if not raw:
         return ""
@@ -217,7 +233,23 @@ def rich_runs_xml(
                 )
             )
         tok = m.group(0)
-        if tok.startswith("***") and tok.endswith("***"):
+        if tok.startswith("[^") and tok.endswith("]"):
+            if footnote_cb is not None:
+                fn_id = footnote_cb(tok[2:-1].strip())
+                parts.append(footnote_ref_run_xml(fn_id, font_family, size_pt))
+            else:
+                parts.append(
+                    run_xml(
+                        tok,
+                        font_family,
+                        size_pt,
+                        bold=bold,
+                        italic=italic,
+                        underline=underline,
+                        color=color,
+                    )
+                )
+        elif tok.startswith("***") and tok.endswith("***"):
             parts.append(
                 run_xml(
                     tok[3:-3],

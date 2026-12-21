@@ -2,15 +2,15 @@
 name: ForDoc
 description: "Use when creating, formatting, auditing, or repairing formal, academic, or office documents (.docx or .pdf), including assignments (tugas), academic papers (makalah), lab/internship/thesis reports (laporan), official letters (surat resmi, nota dinas), handover minutes (BAST), work reports, proposals, or SOPs, or when fixing broken Word margins, spacing, headings, TOC, or page numbering."
 metadata:
-  version: "0.1.1"
+  version: "0.2.0"
   last_updated: "2026-12-21"
   status: active
   scope: formal-academic-office-documents
 ---
 
-# ForDoc v0.1 - Formal, Academic & Office Document Engine
+# ForDoc v0.2 - Formal, Academic & Office Document Engine
 
-Mesin produksi, ekstraksi template, audit 5-Tier QA, dan perbaikan dokumen native `.docx` (dan `.pdf`) untuk kategori **Kuliah / Akademik** maupun **Kantor / Instansi / Bisnis**. Berjalan 100% lokal memakai skrip Python Standard Library (nol dependensi `pip` eksternal), bebas data karangan (`SOURCE_LOCK`), mendukung format inline (`*miring*`, `**tebal**`, `` `kode` ``), dan memakai preset modular.
+Mesin produksi, ekstraksi template, audit 5-Tier QA, dan perbaikan dokumen native `.docx` (dan `.pdf`) untuk kategori **Kuliah / Akademik** maupun **Kantor / Instansi / Bisnis**. Berjalan 100% lokal memakai skrip Python Standard Library (nol dependensi `pip` eksternal), bebas data karangan (`SOURCE_LOCK`), mendukung format inline (`*miring*`, `**tebal**`, `` `kode` ``, dan catatan kaki native `[^catatan]`), blok kutipan panjang (`blockquote`), blok abstrak & kata kunci (`abstract`), dan memakai preset modular.
 
 **Batas Cakupan:** ForDoc fokus khusus pada dokumen formal/akademik/kantor. Untuk tugas pemrograman murni, perancangan ERD/jaringan/algoritma, atau debugging kode tanpa penyusunan dokumen, gunakan skill teknis yang sesuai terlebih dahulu, lalu kembali ke ForDoc saat menyusun laporannya.
 
@@ -26,12 +26,13 @@ Sebelum menyusun dokumennya, jenis dokumen mana yang ingin dibuat?
 A. Kategori Kuliah / Akademik:
    1. Tugas (Essay, Analisis, Resume, Review, Studi Kasus, UTS/UAS)
    2. Makalah (Sampul, Kata Pengantar, Daftar Isi 1,5, BAB I-III, Daftar Pustaka)
-   3. Laporan Akademik (Laporan Praktikum, Laporan Magang/PKL, Proposal, Skripsi)
+   3. Artikel Ilmiah / Jurnal (Judul 5-15 kata, Abstrak & Kata Kunci, Tanpa Bab, Daftar Pustaka)
+   4. Laporan Akademik (Laporan Praktikum, Magang/PKL, Proposal, Skripsi, Tesis, Disertasi)
 
 B. Kategori Kantor / Instansi / Bisnis:
-   4. Surat & Naskah Dinas (Surat Resmi, Nota Dinas, Surat Tugas, Undangan, Surat Keterangan)
-   5. Administrasi & Berita Acara (BAST, Berita Acara/Notulen Rapat, Memo Internal, SPPD)
-   6. Laporan & Dokumen Kerja (Laporan Kegiatan/Progres, Proposal Proyek, SOP, KAK/TOR)
+   5. Surat & Naskah Dinas (Surat Resmi, Nota Dinas, Surat Tugas, Undangan, Surat Keterangan)
+   6. Administrasi & Berita Acara (BAST, Berita Acara/Notulen Rapat, Memo Internal, SPPD)
+   7. Laporan & Dokumen Kerja (Laporan Kegiatan/Progres, Proposal Proyek, SOP, KAK/TOR)
 
 Sekalian infokan bila ada pedoman/template khusus, atau kita pakai preset bawaan ForDoc?
 ```
@@ -77,8 +78,9 @@ Pilih preset sesuai kategori (detail lengkap struktur tiap jenis di [references/
 | :--- | :--- | :--- | :--- |
 | **Kuliah** | `Tugas` (`tugas`) | `presets/akademik-id.json` | A4, `4-4-3-3 cm`, TNR `12 pt`, spasi `2`, **tanpa** Cover/Daftar Isi/Bab otomatis kecuali diminta. |
 | **Kuliah** | `Makalah` (`makalah`) | `presets/akademik-id.json` | Cover (tanpa nomor), Bagian Awal (`lowerRoman` + TOC native `1,5` spasi), BAB I-III (semua nomor halaman **bawah rata tengah** `footer_center`; tanda tangan Kata Pengantar **rata kanan**), Daftar Pustaka hanging `1,27 cm`. |
-| **Kuliah** | `Laporan` (`laporan`) | `presets/akademik-id.json` | Ikuti pedoman kampus pengguna atau kerangka 4-5 Bab + Lampiran, semua nomor halaman **bawah rata tengah** (`footer_center`), tanda tangan Kata Pengantar **rata kanan**, Courier New `11 pt` spasi `1` untuk kode. |
-| **Kuliah (Global)** | Paper APA / IEEE | `presets/internasional-apa-ieee.json` | Margin `2,54 cm` semua sisi, TNR `12 pt`, spasi `2`, APA/IEEE. |
+| **Kuliah** | `Artikel Ilmiah` (`artikel`) | `presets/artikel-jurnal-id.json` | A4, `3-3-3-3 cm`, TNR `12 pt`, spasi `1,5`, tanpa Cover/Bab; Judul (5-15 kata), Penulis tanpa gelar, Abstrak 1 spasi + 3-5 Kata Kunci, Pendahuluan-Metode-Hasil-Simpulan, Daftar Pustaka. |
+| **Kuliah** | `Laporan` (`laporan`) | `presets/akademik-id.json` | Ikuti pedoman kampus pengguna atau kerangka 4-6 Bab + Lampiran (Praktikum/PKL/Proposal/Skripsi/Tesis/Disertasi), semua nomor halaman **bawah rata tengah** (`footer_center`), tanda tangan Kata Pengantar **rata kanan**, Courier New `11 pt` spasi `1` untuk kode. |
+| **Kuliah (Global)** | Paper APA / IEEE | `presets/internasional-apa-ieee.json` | Margin `2,54 cm` semua sisi, TNR `12 pt`, spasi `2`, APA/IEEE (mendukung kertas `A4`, `B5`, `F4`, `Letter`). |
 | **Kantor (A4)** | `Surat`, `Nota Dinas`, `BAST`, `Laporan Kerja`, `SOP`, `Proposal` | `presets/kantor-dinas-id.json` | A4, margin `2,5-2,5-3-2,5 cm`, Arial `11 pt`, spasi `1,15`, kop surat + garis ganda, blok Nomor/Lampiran/Perihal, blok TTD 1/2 kolom. |
 | **Kantor (F4/Folio)** | Naskah Dinas Pemda / BAST F4 | `presets/kantor-f4-dinas.json` | F4 (`21,5 x 33 cm`), margin `2,5-2,5-3-2,5 cm`, Arial `11 pt`, spasi `1,15`, kop surat & blok TTD resmi. |
 
@@ -94,7 +96,7 @@ Semua skrip ada di `scripts/` dan berjalan dengan Python Standard Library saja (
    ```
 2. **Sunting Prosa Wajib (`humanizer` Indonesia + `antislop-copywriting` + `stop-slop`):**
    - Muat skill `humanizer`, `antislop-copywriting`, dan `stop-slop` (pastikan `stop-slop` terpasang & ter-update), lalu poles seluruh draf naskah agar bebas pola/klise AI, aktif, spesifik, bebas em/en-dash, dan lolos skor `>= 35/50` dalam bahasa Indonesia formal sebelum masuk ke tahap kompilasi `.docx`.
-3. **Susun Naskah & Bangun `.docx` Native** (mendukung inline `*miring*` untuk istilah asing/judul buku, `**tebal**`, dan `` `kode` ``; skema lengkap di [references/qa-rubric-and-ooxml.md](references/qa-rubric-and-ooxml.md)):
+3. **Susun Naskah & Bangun `.docx` Native** (patuhi kaidah bahasa ilmiah PUEBI/EYD di [references/indonesian-academic-writing-rules.md](references/indonesian-academic-writing-rules.md); mendukung inline `*miring*`, `**tebal**`, `` `kode` ``, `[^catatan kaki]` native OOXML, blok `blockquote`, `abstract`, dan `signature`; skema lengkap di [references/qa-rubric-and-ooxml.md](references/qa-rubric-and-ooxml.md)):
    - Jalur JSON langsung (paling presisi untuk Cover/Kop/TTD):
      ```bash
      python scripts/build_docx.py --spec spec.json --output hasil.docx --preset akademik-id
@@ -107,7 +109,7 @@ Semua skrip ada di `scripts/` dan berjalan dengan Python Standard Library saja (
    ```bash
    python scripts/audit_docx.py hasil.docx --preset akademik-id --doc-type makalah
    ```
-   - Cek Tier 1 (Structural OOXML, nomor halaman sesuai preset `footer_center` / `w:titlePg`, native TOC/PAGE, nol enter kosong berulang, konsistensi penomoran subbab), Tier 2 (Format kertas/margin/font/spasi, posisi & urutan nomor caption Tabel/Gambar), Tier 3 (Konten, placeholder, nol em/en-dash, bebas klise), Tier 4 (Sitasi APA & IEEE <-> Daftar Pustaka + urutan alfabetis APA), Tier 5 (Visual: bila `soffice` absen, lapor jujur `VISUAL_QA = NOT_AVAILABLE`).
+   - Cek Tier 1 (Structural OOXML, nomor halaman sesuai preset `footer_center` / `w:titlePg`, native TOC/PAGE, nol enter kosong berulang, konsistensi penomoran subbab), Tier 2 (Format kertas/margin/font/spasi, posisi & urutan nomor caption Tabel/Gambar, nol titik akhir pada judul/caption PUEBI), Tier 3 (Konten, placeholder, nol em/en-dash, bebas klise AI, bebas frasa kabur *"dan lain-lain"* / *"dan sebagainya"*, bebas `op.cit./loc.cit.`), Tier 4 (Sitasi APA, IEEE, & catatan kaki native `word/footnotes.xml` <-> Daftar Pustaka, urutan alfabetis A-Z mengabaikan `al-`, bebas gelar akademik di Daftar Pustaka), Tier 5 (Visual: bila `soffice` absen, lapor jujur `VISUAL_QA = NOT_AVAILABLE`).
    - Jika `audit_docx.py` mengembalikan `Exit Code 1`, perbaiki penyebabnya dan jalankan ulang sampai lulus `Exit Code 0`.
 5. **Perbaikan Dokumen Word Lama (Non-Destruktif):**
    ```bash
@@ -116,6 +118,7 @@ Semua skrip ada di `scripts/` dan berjalan dengan Python Standard Library saja (
    ```
 
 ## 5. Referensi Pendukung & Kredit Companion Skill
+- Kaidah penulisan karya ilmiah Indonesia (PUEBI/EYD, kutipan panjang/pendek, catatan kaki modern, Daftar Pustaka tanpa gelar): [references/indonesian-academic-writing-rules.md](references/indonesian-academic-writing-rules.md)
 - Cetak biru struktur per kategori (Kuliah & Kantor): [references/category-blueprints.md](references/category-blueprints.md)
 - Skema JSON `build_docx.py`, Markdown converter, aturan OOXML, dan rubrik 5-Tier QA: [references/qa-rubric-and-ooxml.md](references/qa-rubric-and-ooxml.md)
 - **Kredit Companion Skill Bundled (MIT License):** `humanizer` oleh Siqi Chen (`https://github.com/blader/humanizer`), `antislop` & `antislop-copywriting` oleh Miqdad Badjuber (`https://github.com/miqdadbadjuber/anti-slop`), dan `stop-slop` oleh Hardik Pandya (`https://github.com/hardikpandya/stop-slop`).

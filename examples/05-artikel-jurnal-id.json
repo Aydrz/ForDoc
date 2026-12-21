@@ -1,0 +1,66 @@
+{
+  "category": "kuliah",
+  "doc_type": "artikel",
+  "preset": "artikel-jurnal-id",
+  "title": "Penerapan Kaidah Bahasa Ilmiah pada Penulisan Artikel Akademik",
+  "author": "Nama Penulis Contoh",
+  "doc_header_title": "PENERAPAN KAIDAH BAHASA ILMIAH PADA PENULISAN ARTIKEL AKADEMIK",
+  "meta_fields": [
+    ["Penulis", "Nama Penulis Contoh"],
+    ["Afiliasi", "[DIISI PENGGUNA: Program Studi dan Perguruan Tinggi]"],
+    ["Surel", "[DIISI PENGGUNA: surel@contoh.ac.id]"]
+  ],
+  "blocks": [
+    {
+      "type": "abstract",
+      "heading": "ABSTRAK",
+      "text": "Artikel ini membahas penerapan kaidah bahasa ilmiah, struktur penulisan, dan konsistensi rujukan pada penyusunan artikel akademik berbahasa Indonesia. Kajian dilakukan melalui telaah literatur terhadap pedoman penulisan karya ilmiah dan standar ejaan baku. Hasil pembahasan menunjukkan bahwa keselarasan struktur pendahuluan, metode, hasil, simpulan, serta kecocokan sitasi terhadap daftar pustaka meningkatkan keterbacaan dan keandalan naskah ilmiah.",
+      "keywords": ["artikel ilmiah", "bahasa baku", "kaidah PUEBI", "sistematika penulisan"]
+    },
+    {
+      "type": "heading",
+      "level": 2,
+      "text": "Pendahuluan"
+    },
+    {
+      "type": "paragraph",
+      "text": "Penulisan artikel ilmiah menuntut ragam bahasa tulis yang jelas, lugas, dan komunikatif agar gagasan penulis tersampaikan tanpa tafsir ganda (Keraf, 2004). Selain tata bahasa baku, konsistensi sistem pengutipan membedakan gagasan asli penulis dari rujukan literatur terdahulu.[^Gorys Keraf, *Komposisi: Sebuah Pengantar Kemahiran Berbahasa* (Ende: Nusa Indah, 2004), hlm. 34.]"
+    },
+    {
+      "type": "blockquote",
+      "text": "Karya tulis ilmiah harus disusun berdasarkan fakta yang dapat diverifikasi, memakai pilihan kata yang tepat, dan menghindari ungkapan kabur agar setiap argumen dapat diuji kembali oleh komunitas akademik secara objektif dan terbuka.",
+      "source": "Adaptasi prinsip komposisi ilmiah (Keraf, 2004)"
+    },
+    {
+      "type": "heading",
+      "level": 2,
+      "text": "Metode"
+    },
+    {
+      "type": "paragraph",
+      "text": "Kajian ini memakai pendekatan deskriptif kepustakaan dengan menelaah pedoman penulisan ilmiah serta kaidah ejaan resmi bahasa Indonesia. Analisis difokuskan pada keterpaduan unsur judul, abstrak, kutipan langsung dan tidak langsung, serta kesesuaian daftar pustaka."
+    },
+    {
+      "type": "heading",
+      "level": 2,
+      "text": "Hasil dan Pembahasan"
+    },
+    {
+      "type": "paragraph",
+      "text": "Penerapan standar ejaan menghindarkan kesalahan teknis yang umum ditemukan pada naskah mahasiswa, seperti pencantuman titik pada akhir judul subbab, penggunaan gelar akademik pada daftar pustaka, dan pemakaian frasa umum yang tidak terukur (Sugiyono, 2013)."
+    },
+    {
+      "type": "heading",
+      "level": 2,
+      "text": "Simpulan"
+    },
+    {
+      "type": "paragraph",
+      "text": "Penerapan struktur artikel ilmiah tanpa pembagian bab, abstrak satu spasi disertai tiga hingga lima kata kunci, serta pengutipan konsisten memperkuat mutu naskah akademik. Penulis pemula disarankan mengutamakan parafrase dan memverifikasi kecocokan satu banding satu antara sitasi dan daftar pustaka sebelum pengiriman naskah."
+    }
+  ],
+  "references": [
+    "Keraf, G. (2004). *Komposisi: Sebuah Pengantar Kemahiran Berbahasa*. Ende: Nusa Indah.",
+    "Sugiyono. (2013). *Metode Penelitian Pendidikan: Pendekatan Kuantitatif, Kualitatif, dan R&D*. Bandung: Alfabeta."
+  ]
+}
