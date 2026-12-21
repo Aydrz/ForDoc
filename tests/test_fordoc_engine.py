@@ -66,7 +66,7 @@ class TestForDocEngine(unittest.TestCase):
         self._tmp.cleanup()
 
     def test_01_makalah_akademik_full_ooxml_and_5tier_pass(self) -> None:
-        """Makalah uses akademik-id: Cover, lowerRoman front matter + native TOC, chapters w:titlePg, Table/Figure captions, Bibliography."""
+        """Makalah uses akademik-id: Cover, lowerRoman front matter + native TOC, uniform footer_center chapters, Table/Figure captions, Bibliography."""
         logo = _make_tiny_png(self.tmp / "logo.png")
         fig_img = _make_tiny_png(self.tmp / "diagram.png", 32, 16)
         spec = {
@@ -147,7 +147,7 @@ class TestForDocEngine(unittest.TestCase):
         report = audit_docx(out, preset_ref="akademik-id", doc_type="makalah")
         self.assertTrue(report["summary"]["passed"], f"Audit failed: {json.dumps(report, indent=2)}")
         t1 = report["tiers"]["tier1_structural"]["metrics"]
-        self.assertGreaterEqual(t1["titlePg_sections"], 3)
+        self.assertEqual(t1["titlePg_sections"], 0)
         self.assertTrue(t1["has_native_toc"])
         self.assertTrue(t1["has_native_page"])
         self.assertEqual(t1["max_consecutive_empty_paragraphs"], 0)
@@ -503,6 +503,82 @@ Penggunaan indeks yang tepat menurunkan latensi pembacaan tanpa mengubah struktu
             build_docx(spec, spec.get("preset"), out)
             rep = audit_docx(out, preset_ref=spec.get("preset"), doc_type=spec.get("doc_type"))
             self.assertTrue(rep["summary"]["passed"], f"{fname} failed QA: {json.dumps(rep, indent=2)}")
+
+    def test_11_pagination_modes_signature_align_and_lampiran_bib_boundary(self) -> None:
+        """Verify footer_center enforcement, optional titlePg preset, right-aligned academic signature, and LAMPIRAN boundary after bibliography."""
+        # 1. Right-aligned academic Kata Pengantar signature + LAMPIRAN after DAFTAR PUSTAKA (no false bibliography parse)
+        spec_fc = {
+            "category": "kuliah",
+            "doc_type": "laporan",
+            "title": "Laporan Pengujian Tata Letak",
+            "front_matter": [
+                {
+                    "title": "KATA PENGANTAR",
+                    "blocks": [
+                        {"type": "paragraph", "text": "Laporan ini disusun untuk menguji tata letak tanda tangan rata kanan dan nomor halaman bawah tengah."},
+                        {
+                            "type": "signature",
+                            "place_date": "Kota Contoh, 21 Desember 2026",
+                            "role": "Penulis,",
+                            "name": "Nama Penulis Contoh",
+                        },
+                    ],
+                },
+                {"title": "DAFTAR ISI", "is_toc": True, "blocks": []},
+            ],
+            "chapters": [
+                {
+                    "title": "BAB I PENDAHULUAN",
+                    "blocks": [
+                        {"type": "heading", "level": 2, "text": "1.1 Latar Belakang"},
+                        {"type": "paragraph", "text": "Pengujian sistem memerlukan standar dokumen yang konsisten dan terukur (Alpha, 2024; Beta, 2025)."},
+                    ],
+                },
+                {
+                    "title": "LAMPIRAN",
+                    "blocks": [
+                        {"type": "heading", "level": 2, "text": "Lampiran A. Kode Program"},
+                        {"type": "code", "caption": "Listing A.1 Contoh", "code": "print('ready')"},
+                    ],
+                },
+            ],
+            "references": [
+                "Alpha, A. (2024). *Pedoman Tata Letak Akademik*. Penerbit Contoh.",
+                "Beta, B. (2025). *Pengujian Dokumen Terstruktur*. Penerbit Contoh.",
+            ],
+        }
+        out_fc = self.tmp / "laporan_fc.docx"
+        build_docx(spec_fc, "akademik-id", out_fc)
+
+        # Verify right-aligned signature XML with 54pt (1080 twips) gap and no underline
+        with zipfile.ZipFile(out_fc, "r") as zf:
+            doc_xml = zf.read("word/document.xml").decode("utf-8")
+            self.assertIn('w:jc w:val="right"', doc_xml)
+            self.assertIn('w:after="1080"', doc_xml)
+
+        rep_fc = audit_docx(out_fc, preset_ref="akademik-id", doc_type="laporan")
+        self.assertTrue(rep_fc["summary"]["passed"], json.dumps(rep_fc, indent=2))
+        self.assertEqual(rep_fc["tiers"]["tier4_source"]["metrics"]["bibliography_entries"], 2)
+
+        # 2. Custom preset with different_first_page=True & header_right still emits w:titlePg
+        split_preset_path = self.tmp / "split-header.json"
+        base_preset = json.loads((REPO_ROOT / "skills" / "ForDoc" / "presets" / "akademik-id.json").read_text(encoding="utf-8"))
+        base_preset["id"] = "split-header"
+        base_preset["chapter"]["different_first_page"] = True
+        base_preset["chapter"]["continuation_page_number_pos"] = "header_right"
+        split_preset_path.write_text(json.dumps(base_preset, indent=2), encoding="utf-8")
+
+        out_split = self.tmp / "laporan_split.docx"
+        build_docx(spec_fc, split_preset_path, out_split)
+
+        rep_split = audit_docx(out_split, preset_ref=split_preset_path, doc_type="laporan")
+        self.assertTrue(rep_split["summary"]["passed"], json.dumps(rep_split, indent=2))
+        self.assertGreaterEqual(rep_split["tiers"]["tier1_structural"]["metrics"]["titlePg_sections"], 2)
+
+        # 3. Auditing a header-numbered docx against footer_center akademik-id MUST FAIL Tier 1
+        rep_mismatch = audit_docx(out_split, preset_ref="akademik-id", doc_type="laporan")
+        self.assertFalse(rep_mismatch["summary"]["passed"])
+        self.assertEqual(rep_mismatch["tiers"]["tier1_structural"]["status"], "FAIL")
 
 
 if __name__ == "__main__":

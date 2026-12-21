@@ -12,8 +12,8 @@ Panduan struktur dokumen bawaan untuk dua kategori utama ForDoc. Pedoman resmi k
 ### 2. Makalah (`doc_type: makalah`)
 - **Struktur:**
   1. **Sampul (`cover`):** Judul 14 pt Bold KAPITAL tanpa singkatan, tujuan penyusunan, logo proporsional (jika dilampirkan pengguna), identitas penyusun (`Oleh:`), blok Prodi/Fakultas/Institusi/Tahun 14 pt Bold 1 spasi. Tanpa nomor halaman.
-  2. **Bagian Awal (`front_matter`, nomor Romawi kecil `i, ii, ...`):** Kata Pengantar -> Daftar Isi (native field `{ TOC \o "1-3" \h \z \u }`, spasi `1,5`).
-  3. **Isi Utama (`chapters`, angka Arab mulai `1`, `w:titlePg` aktif per Bab):**
+  2. **Bagian Awal (`front_matter`, nomor Romawi kecil `i, ii, ...` bawah rata tengah):** Kata Pengantar (blok tempat/tanggal, `Penulis,`, jarak tanda tangan `~54 pt`, dan nama penulis **rata kanan**) -> Daftar Isi (native field `{ TOC \o "1-3" \h \z \u }`, spasi `1,5`).
+  3. **Isi Utama (`chapters`, angka Arab mulai `1`, seluruh halaman bawah rata tengah `footer_center`):**
      - `BAB I PENDAHULUAN` (1.1 Latar Belakang, 1.2 Rumusan Masalah, 1.3 Tujuan Penulisan)
      - `BAB II PEMBAHASAN` (subbab 2.1, 2.2, dst., gaya esei ilmiah mengalir)
      - `BAB III PENUTUP` (3.1 Kesimpulan menjawab tujuan 1:1, 3.2 Saran)

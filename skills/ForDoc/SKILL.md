@@ -2,8 +2,8 @@
 name: ForDoc
 description: "Use when creating, formatting, auditing, or repairing formal, academic, or office documents (.docx or .pdf), including assignments (tugas), academic papers (makalah), lab/internship/thesis reports (laporan), official letters (surat resmi, nota dinas), handover minutes (BAST), work reports, proposals, or SOPs, or when fixing broken Word margins, spacing, headings, TOC, or page numbering."
 metadata:
-  version: "0.1.0"
-  last_updated: "2026-12-16"
+  version: "0.1.1"
+  last_updated: "2026-12-21"
   status: active
   scope: formal-academic-office-documents
 ---
@@ -76,8 +76,8 @@ Pilih preset sesuai kategori (detail lengkap struktur tiap jenis di [references/
 | Kategori | Jenis Dokumen | Preset Bawaan | Ciri Struktur Kunci |
 | :--- | :--- | :--- | :--- |
 | **Kuliah** | `Tugas` (`tugas`) | `presets/akademik-id.json` | A4, `4-4-3-3 cm`, TNR `12 pt`, spasi `2`, **tanpa** Cover/Daftar Isi/Bab otomatis kecuali diminta. |
-| **Kuliah** | `Makalah` (`makalah`) | `presets/akademik-id.json` | Cover (tanpa nomor), Bagian Awal (`lowerRoman` + TOC native `1,5` spasi), BAB I-III (`w:titlePg`: awal Bab tengah bawah, lanjutan kanan atas), Daftar Pustaka hanging `1,27 cm`. |
-| **Kuliah** | `Laporan` (`laporan`) | `presets/akademik-id.json` | Ikuti pedoman kampus pengguna atau kerangka 4 Bab + Lampiran, `w:titlePg` per Bab, Courier New `11 pt` spasi `1` untuk kode. |
+| **Kuliah** | `Makalah` (`makalah`) | `presets/akademik-id.json` | Cover (tanpa nomor), Bagian Awal (`lowerRoman` + TOC native `1,5` spasi), BAB I-III (semua nomor halaman **bawah rata tengah** `footer_center`; tanda tangan Kata Pengantar **rata kanan**), Daftar Pustaka hanging `1,27 cm`. |
+| **Kuliah** | `Laporan` (`laporan`) | `presets/akademik-id.json` | Ikuti pedoman kampus pengguna atau kerangka 4-5 Bab + Lampiran, semua nomor halaman **bawah rata tengah** (`footer_center`), tanda tangan Kata Pengantar **rata kanan**, Courier New `11 pt` spasi `1` untuk kode. |
 | **Kuliah (Global)** | Paper APA / IEEE | `presets/internasional-apa-ieee.json` | Margin `2,54 cm` semua sisi, TNR `12 pt`, spasi `2`, APA/IEEE. |
 | **Kantor (A4)** | `Surat`, `Nota Dinas`, `BAST`, `Laporan Kerja`, `SOP`, `Proposal` | `presets/kantor-dinas-id.json` | A4, margin `2,5-2,5-3-2,5 cm`, Arial `11 pt`, spasi `1,15`, kop surat + garis ganda, blok Nomor/Lampiran/Perihal, blok TTD 1/2 kolom. |
 | **Kantor (F4/Folio)** | Naskah Dinas Pemda / BAST F4 | `presets/kantor-f4-dinas.json` | F4 (`21,5 x 33 cm`), margin `2,5-2,5-3-2,5 cm`, Arial `11 pt`, spasi `1,15`, kop surat & blok TTD resmi. |
@@ -107,7 +107,7 @@ Semua skrip ada di `scripts/` dan berjalan dengan Python Standard Library saja (
    ```bash
    python scripts/audit_docx.py hasil.docx --preset akademik-id --doc-type makalah
    ```
-   - Cek Tier 1 (Structural OOXML, `w:titlePg`, native TOC/PAGE, nol enter kosong berulang, konsistensi penomoran subbab), Tier 2 (Format kertas/margin/font/spasi, posisi & urutan nomor caption Tabel/Gambar), Tier 3 (Konten, placeholder, nol em/en-dash, bebas klise), Tier 4 (Sitasi APA & IEEE <-> Daftar Pustaka + urutan alfabetis APA), Tier 5 (Visual: bila `soffice` absen, lapor jujur `VISUAL_QA = NOT_AVAILABLE`).
+   - Cek Tier 1 (Structural OOXML, nomor halaman sesuai preset `footer_center` / `w:titlePg`, native TOC/PAGE, nol enter kosong berulang, konsistensi penomoran subbab), Tier 2 (Format kertas/margin/font/spasi, posisi & urutan nomor caption Tabel/Gambar), Tier 3 (Konten, placeholder, nol em/en-dash, bebas klise), Tier 4 (Sitasi APA & IEEE <-> Daftar Pustaka + urutan alfabetis APA), Tier 5 (Visual: bila `soffice` absen, lapor jujur `VISUAL_QA = NOT_AVAILABLE`).
    - Jika `audit_docx.py` mengembalikan `Exit Code 1`, perbaiki penyebabnya dan jalankan ulang sampai lulus `Exit Code 0`.
 5. **Perbaikan Dokumen Word Lama (Non-Destruktif):**
    ```bash

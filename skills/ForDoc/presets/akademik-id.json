@@ -39,9 +39,9 @@
     "uppercase": true,
     "centered": true,
     "section_break_per_chapter": true,
-    "different_first_page": true,
+    "different_first_page": false,
     "first_page_number_pos": "footer_center",
-    "continuation_page_number_pos": "header_right"
+    "continuation_page_number_pos": "footer_center"
   },
   "front_matter_num_format": "lowerRoman",
   "citation_style": "APA"

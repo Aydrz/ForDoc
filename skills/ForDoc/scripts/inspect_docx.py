@@ -240,10 +240,12 @@ def export_preset_from_inspection(
         "chapter": {
             "uppercase": info["heading1_uppercase"],
             "centered": info["heading1_centered"],
-            "section_break_per_chapter": info["has_title_pg"],
+            "section_break_per_chapter": info["has_title_pg"] or (not is_office and info["sections_count"] > 2),
             "different_first_page": info["has_title_pg"],
-            "first_page_number_pos": "footer_center" if info["has_title_pg"] else "footer_right",
-            "continuation_page_number_pos": "header_right" if info["has_title_pg"] else "footer_right",
+            "first_page_number_pos": "footer_center" if (info["has_title_pg"] or not is_office) else "footer_right",
+            "continuation_page_number_pos": (
+                "header_right" if info["has_title_pg"] else ("footer_center" if not is_office else "footer_right")
+            ),
         },
         "front_matter_num_format": "lowerRoman" if info["has_lower_roman"] else "decimal",
         "citation_style": "none" if is_office else "APA",

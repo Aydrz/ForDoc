@@ -26,6 +26,12 @@
         {
           "type": "paragraph",
           "text": "Puji syukur penulis sampaikan atas tersusunnya makalah mengenai penerapan arsitektur *Zero Trust* ini. Penulis menyadari masih terdapat keterbatasan ruang lingkup dan terbuka terhadap masukan akademik yang konstruktif."
+        },
+        {
+          "type": "signature",
+          "place_date": "[DIISI PENGGUNA: Kota, Tanggal]",
+          "role": "Penulis,",
+          "name": "[DIISI PENGGUNA: Nama Penyusun]"
         }
       ]
     },

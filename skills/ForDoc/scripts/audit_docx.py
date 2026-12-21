@@ -205,8 +205,33 @@ def audit_docx(
         if dtype in ("makalah", "laporan"):
             if not headings:
                 t1["failures"].append("Dokumen makalah/laporan wajib memakai Heading semantik (Heading1/Heading2).")
-            if preset and preset.get("chapter", {}).get("different_first_page", False) and title_pg_count == 0:
+            ch_cfg = preset.get("chapter", {}) if preset else {}
+            if ch_cfg.get("different_first_page", False) and title_pg_count == 0:
                 t1["failures"].append("Preset meminta halaman awal Bab berbeda (<w:titlePg/>), tetapi 0 section memilikinya.")
+            if ch_cfg.get("continuation_page_number_pos") == "footer_center" and not ch_cfg.get("different_first_page", False):
+                # Ensure no section uses a header PAGE field when preset mandates all page numbers bottom-center
+                rels_root = parsed_parts.get("word/_rels/document.xml.rels")
+                hdr_page_rids: set[str] = set()
+                if rels_root is not None:
+                    for rel in rels_root:
+                        target = rel.attrib.get("Target", "")
+                        part_key = f"word/{target.lstrip('/')}" if not target.startswith("word/") else target
+                        part_xml = parsed_parts.get(part_key)
+                        if "header" in target.lower() and part_xml is not None:
+                            part_instr = " ".join((el.text or "") for el in part_xml.iter(f"{W}instrText")).upper()
+                            if "PAGE" in part_instr:
+                                hdr_page_rids.add(rel.attrib.get("Id", ""))
+                R_ID = "{http://schemas.openxmlformats.org/officeDocument/2006/relationships}id"
+                bad_hdr_refs = [
+                    hr.attrib.get(R_ID)
+                    for sp in sect_prs
+                    for hr in sp.findall(f"{W}headerReference")
+                    if hr.attrib.get(R_ID) in hdr_page_rids
+                ]
+                if bad_hdr_refs:
+                    t1["failures"].append(
+                        f"Preset meminta semua nomor halaman bawah rata tengah (footer_center), tetapi {len(bad_hdr_refs)} section masih memakai nomor halaman di header."
+                    )
             if not has_native_page:
                 t1["failures"].append("Field nomor halaman native (PAGE) tidak ditemukan di header/footer.")
 
@@ -391,6 +416,12 @@ def audit_docx(
             if txt.upper() in ("DAFTAR PUSTAKA", "REFERENCES", "BIBLIOGRAFI"):
                 in_bib = True
                 continue
+            if in_bib and (
+                txt.upper().startswith("LAMPIRAN")
+                or txt.upper().startswith("APPENDIX")
+                or st == "Heading 1"
+            ):
+                in_bib = False
             if in_bib or st == "Bibliography":
                 if txt:
                     bib_entries.append(txt)

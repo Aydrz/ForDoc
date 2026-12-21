@@ -533,6 +533,12 @@ class DocxPackageBuilder:
                 )
             return out
 
+        if btype == "signature":
+            return self._render_signatures([block])
+
+        if btype == "signatures":
+            return self._render_signatures(list(block.get("items") or []))
+
         return out
 
     def _render_cover(self, cover: dict[str, Any]) -> list[str]:
@@ -711,11 +717,12 @@ class DocxPackageBuilder:
                 cell_body = self._p_xml("", align="left", line=self.line_caption)
             else:
                 ps: list[str] = []
+                sig_align = str(sig.get("align", "right" if len(signatures) == 1 and self.category == "kuliah" else "center"))
                 if sig.get("place_date"):
                     ps.append(
                         self._p_xml(
                             run_xml(str(sig["place_date"]), self.font_body, self.size_body),
-                            align="center",
+                            align=sig_align,
                             line=self.line_caption,
                             before=pt_to_twips(12),
                         )
@@ -724,16 +731,16 @@ class DocxPackageBuilder:
                     ps.append(
                         self._p_xml(
                             run_xml(str(sig["role"]), self.font_body, self.size_body),
-                            align="center",
+                            align=sig_align,
                             line=self.line_caption,
-                            after=pt_to_twips(42),
+                            after=pt_to_twips(54),
                         )
                     )
                 if sig.get("name"):
                     ps.append(
                         self._p_xml(
-                            run_xml(str(sig["name"]), self.font_body, self.size_body, bold=True, underline=True),
-                            align="center",
+                            run_xml(str(sig["name"]), self.font_body, self.size_body, bold=True, underline=bool(sig.get("underline", self.category != "kuliah"))),
+                            align=sig_align,
                             line=self.line_caption,
                         )
                     )
@@ -741,7 +748,7 @@ class DocxPackageBuilder:
                     ps.append(
                         self._p_xml(
                             run_xml(str(sig["id_label"]), self.font_body, self.size_body),
-                            align="center",
+                            align=sig_align,
                             line=self.line_caption,
                         )
                     )
@@ -855,9 +862,9 @@ class DocxPackageBuilder:
         chapters = self.spec.get("chapters") or []
         if chapters:
             ch_cfg = self.preset.get("chapter", {})
-            diff_first = bool(ch_cfg.get("different_first_page", True))
+            diff_first = bool(ch_cfg.get("different_first_page", False))
             first_pos = ch_cfg.get("first_page_number_pos", "footer_center")
-            cont_pos = ch_cfg.get("continuation_page_number_pos", "header_right")
+            cont_pos = ch_cfg.get("continuation_page_number_pos", "footer_center")
 
             hdr_def = self.RID_HDR_RIGHT if cont_pos == "header_right" else self.RID_HDR_EMPTY
             ftr_def = self.RID_FTR_RIGHT if cont_pos == "footer_right" else (
@@ -968,6 +975,10 @@ class DocxPackageBuilder:
                 body_elems.extend(self._render_signatures(self.spec["signatures"]))
 
             show_page_num = bool(self.spec.get("show_page_numbers", self.category == "kuliah"))
+            flat_pos = self.preset.get("chapter", {}).get("continuation_page_number_pos", "footer_center")
+            flat_ftr = (
+                self.RID_FTR_CENTER if flat_pos == "footer_center" else self.RID_FTR_RIGHT
+            ) if show_page_num else self.RID_FTR_EMPTY
             flat_sect = make_sectpr_xml(
                 self.preset,
                 section_type=None,
@@ -975,7 +986,7 @@ class DocxPackageBuilder:
                 pg_num_fmt="decimal" if show_page_num else None,
                 pg_num_start=1 if show_page_num else None,
                 header_default_rid=self.RID_HDR_EMPTY,
-                footer_default_rid=self.RID_FTR_RIGHT if show_page_num else self.RID_FTR_EMPTY,
+                footer_default_rid=flat_ftr,
             )
             sections_content.append((body_elems, flat_sect))
 
