@@ -25,7 +25,7 @@
 </p>
 
 <p>
-  <a href="https://github.com/Aydrz/ForDoc/releases/latest"><img src="https://img.shields.io/badge/Download-ForDoc_v0.2.0_Skill_ZIP-1B365D?style=for-the-badge&logo=github&logoColor=FFFFFF" alt="Download ForDoc Skill ZIP" /></a>
+  <a href="https://github.com/Aydrz/ForDoc/releases/latest"><img src="https://img.shields.io/badge/Download-Releases_%26_Skill_ZIPs-1B365D?style=for-the-badge&logo=github&logoColor=FFFFFF" alt="Download ForDoc Skill ZIPs" /></a>
   &nbsp;
   <a href="https://github.com/Aydrz/ForDoc/releases/download/v1.0.0/fordoc-promo.mp4"><img src="https://img.shields.io/badge/Watch-Promo_Video_(25s)-B83227?style=for-the-badge" alt="Watch ForDoc Promo Video" /></a>
 </p>
@@ -63,6 +63,7 @@ Instead of letting AI agents guess margins, invent citations, or write fragile `
 - **Native OOXML layouts:** Writes real WordprocessingML (`Heading1..3`, `nextPage` section breaks, uniform bottom-center `footer_center` pagination or `<w:titlePg/>` split/hidden first-page numbering, right-aligned academic preface signatures, `blockquote` long quotes, `abstract` + keywords blocks, native OOXML footnotes via `[^...]` -> `word/footnotes.xml` with optional per-chapter `eachSect` restart, native `{ TOC }` / `{ LOT }` / `{ LOF }` and `PAGE` fields, classified bibliographies, `<w:tblHeader/>`, `<w:cantSplit/>`, and `<w:updateFields w:val="true"/>`).
 - **Separate academic and office tracks:** Assignments (`Tugas`) and official letters (`Surat`, `Nota Dinas`, `BAST`) stay clean without unwanted covers or `BAB I-III` chapters.
 - **Zero external Python dependencies:** Every script under `skills/ForDoc/scripts/` runs on Python 3.9+ (Windows, macOS, Linux, CI) without `python-docx` or `lxml`.
+- **Zero-account free academic research:** Verifies DOIs, bibliographies, and scholarly metadata live against OpenAlex and Crossref via bundled `naskah-id/scripts/openalex.py`, and pairs cleanly with free IDE literature plugins (such as Antigravity's `Scientific Literature` for arXiv, Europe PMC, PubMed, full-text PDFs, and citation checking) without needing paid search subscriptions.
 - **No fabricated citations (`SOURCE_LOCK`):** Invented authors, DOIs, letter numbers, or metrics are blocked; missing details are marked with `[DIISI PENGGUNA: ...]`.
 
 ## Category intake gate
@@ -174,7 +175,7 @@ npx skills add Aydrz/ForDoc
 
 ### Option 2: Download the Release ZIP
 
-Download `ForDoc-v0.2.0-Skill.zip` (core skill) or `ForDoc-v0.2.0-Full-Suite.zip` (all 6 bundled skills) from [GitHub Releases](https://github.com/Aydrz/ForDoc/releases/latest) and extract into your assistant's skills directory. *(Note: skill version `v0.2.0` is published under repository release tag `v1.2.0` and `@aydrz/fordoc@0.2.0`.)*
+Download `ForDoc-v0.2.0-Skill.zip` or `ForDoc-v0.2.0-Full-Suite.zip` (all 6 MIT skills + examples + tests) from [GitHub Releases (`v1.2.0`)](https://github.com/Aydrz/ForDoc/releases/latest) and extract into your assistant's skills directory.
 
 ### Option 3: Copy manually from source
 
