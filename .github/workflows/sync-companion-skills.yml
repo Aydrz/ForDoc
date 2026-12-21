@@ -15,7 +15,7 @@ jobs:
       - name: Checkout ForDoc
         uses: actions/checkout@v4
 
-      - name: Clone and sync upstream companion skills (MIT)
+      - name: Clone and sync all 5 upstream companion skills (4 MIT repos)
         run: |
           set -euo pipefail
           WORK_DIR="$(mktemp -d)"
@@ -47,9 +47,21 @@ jobs:
           cp "$WORK_DIR/stop-slop/CHANGELOG.md" skills/stop-slop/CHANGELOG.md
           cp -r "$WORK_DIR/stop-slop/references/." skills/stop-slop/references/
 
+          # 4. nothinx/naskah-id (MIT core only; exclude contoh/korpus CC BY-SA 4.0)
+          git clone --quiet --depth 1 https://github.com/nothinx/naskah-id.git "$WORK_DIR/naskah-id"
+          rm -rf skills/naskah-id
+          mkdir -p skills/naskah-id/references skills/naskah-id/scripts
+          for f in SKILL.md KONTRAK.md LICENSE README.md CHANGELOG.md; do
+            if [ -f "$WORK_DIR/naskah-id/$f" ]; then
+              cp "$WORK_DIR/naskah-id/$f" "skills/naskah-id/$f"
+            fi
+          done
+          cp -r "$WORK_DIR/naskah-id/references/." skills/naskah-id/references/
+          cp -r "$WORK_DIR/naskah-id/scripts/." skills/naskah-id/scripts/
+
           rm -rf "$WORK_DIR"
 
-      - name: Verify ForDoc test suite after sync
+      - name: Verify ForDoc test suite and 6-skill bundle integrity after sync
         run: python3 -m unittest discover -s tests -v
 
       - name: Commit and push updated companion skills
@@ -57,9 +69,9 @@ jobs:
           if [ -n "$(git status --porcelain skills/)" ]; then
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git add skills/humanizer skills/antislop skills/antislop-copywriting skills/stop-slop
-            git commit -m "chore(skills): auto-sync bundled companion skills from upstream"
+            git add skills/humanizer skills/antislop skills/antislop-copywriting skills/stop-slop skills/naskah-id
+            git commit -m "chore(skills): auto-sync 5 bundled companion skills from upstream"
             git push
           else
-            echo "All bundled companion skills are already up to date."
+            echo "All 5 bundled companion skills are already up to date."
           fi

@@ -1,8 +1,8 @@
-"""Zero-dependency OOXML core helpers for ForDoc v0.1.
+"""Zero-dependency OOXML core helpers for ForDoc v0.2.
 
 Provides unit conversions, preset loading, inline rich-text run parsing
-(**bold**, *italic*, `code`), XML construction helpers, and basic PNG/JPEG
-image dimension inspection using Python Standard Library only.
+([^footnote], **bold**, *italic*, `code`), XML construction helpers, and basic
+PNG/JPEG image dimension inspection using Python Standard Library only.
 """
 
 from __future__ import annotations
@@ -27,6 +27,7 @@ PAPER_SIZES_CM: dict[str, tuple[float, float]] = {
     "B5": (17.6, 25.0),
     "F4": (21.5, 33.0),
     "LETTER": (21.59, 27.94),
+    "MONOGRAF": (15.0, 22.5),
 }
 
 PRESETS_DIR = Path(__file__).resolve().parent.parent / "presets"
@@ -94,7 +95,7 @@ def load_preset(preset_ref: str | Path) -> dict[str, Any]:
 
 
 def get_paper_twips(paper_name: str) -> tuple[int, int]:
-    """Return (width_twips, height_twips) for A4, F4, or Letter."""
+    """Return (width_twips, height_twips) for A4, B5, F4, Letter, or Monograf."""
     key = str(paper_name).strip().upper()
     if key not in PAPER_SIZES_CM:
         raise ValueError(

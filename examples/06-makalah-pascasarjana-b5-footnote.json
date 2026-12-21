@@ -1,0 +1,139 @@
+{
+  "category": "kuliah",
+  "doc_type": "makalah",
+  "preset": "pascasarjana-b5-id",
+  "title": "Metodologi Telaah Pustaka dan Tata Kelola Catatan Kaki Pascasarjana",
+  "author": "[DIISI PENGGUNA: Nama Penyusun]",
+  "references_title": "DAFTAR KEPUSTAKAAN",
+  "cover": {
+    "title": "Metodologi Telaah Pustaka dan Tata Kelola Catatan Kaki Pascasarjana",
+    "purpose": "Makalah diajukan untuk memenuhi tugas mata kuliah Metodologi Penelitian",
+    "author_lines": [
+      "[DIISI PENGGUNA: NAMA PENYUSUN]",
+      "NIM [DIISI PENGGUNA: NIM]"
+    ],
+    "institution_lines": [
+      "[DIISI PENGGUNA: PROGRAM STUDI]",
+      "[DIISI PENGGUNA: PASCASARJANA / UNIVERSITAS]",
+      "2026"
+    ]
+  },
+  "front_matter": [
+    {
+      "title": "KATA PENGANTAR",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Puji syukur disampaikan atas selesainya penyusunan makalah mengenai metodologi telaah pustaka dan tata kelola catatan kaki pada penulisan pascasarjana. Masukan akademik yang konstruktif sangat diharapkan demi penyempurnaan kajian ini."
+        },
+        {
+          "type": "signature",
+          "place_date": "[DIISI PENGGUNA: Kota, Tanggal]",
+          "role": "Penyusun,",
+          "name": "[DIISI PENGGUNA: Nama Penyusun]"
+        }
+      ]
+    },
+    {
+      "title": "DAFTAR ISI",
+      "is_toc": true,
+      "blocks": []
+    },
+    {
+      "title": "DAFTAR TABEL",
+      "is_lot": true,
+      "blocks": []
+    }
+  ],
+  "chapters": [
+    {
+      "title": "BAB I PENDAHULUAN",
+      "blocks": [
+        {
+          "type": "heading",
+          "level": 2,
+          "text": "A. Latar Belakang"
+        },
+        {
+          "type": "paragraph",
+          "text": "Penulisan karya ilmiah jenjang pascasarjana menuntut integrasi antara kajian pustaka yang dialogis dan pencatatan rujukan yang presisi.[^Harun Nasution, *Filsafat Agama* (Jakarta: Bulan Bintang, 1975), hlm. 14.] Penomoran catatan kaki yang dimulai ulang pada tiap bab memudahkan pembaca menelusuri sumber primer tanpa kehilangan konteks halaman.[^Ibid., hlm. 22.]"
+        },
+        {
+          "type": "heading",
+          "level": 2,
+          "text": "B. Rumusan Masalah"
+        },
+        {
+          "type": "numbered",
+          "items": [
+            "Bagaimana penerapan format catatan kaki modern tanpa singkatan usang pada makalah B5?",
+            "Bagaimana pengelompokan daftar kepustakaan menjaga konsistensi sitasi lintas jenis sumber?"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "BAB II PEMBAHASAN",
+      "blocks": [
+        {
+          "type": "heading",
+          "level": 2,
+          "text": "A. Prinsip Rujukan Ulang dan Transliterasi"
+        },
+        {
+          "type": "paragraph",
+          "text": "Rujukan dari kitab klasik berbahasa Arab menuntut konsistensi transliterasi *SKB 1987* agar pembaca dapat melacak naskah aslinya secara akurat.[^Abu Hamid al-Ghazālī, *Iḥyā’ ‘Ulūm al-Dīn*, vol. 1 (Beirut: Dār al-Fikr, t.th.), hlm. 40.] Bila karya penulis yang sama dikutip ulang setelah diselingi sumber lain, catatan kaki memakai bentuk *short-title*.[^Nasution, *Filsafat Agama*, hlm. 35.]"
+        },
+        {
+          "type": "blockquote",
+          "text": "Kajian penelitian terdahulu seharusnya dinarasikan dengan mendialogkan argumen antarkarya untuk menegaskan posisi dan kebaruan penelitian, bukan sekadar memaparkan ringkasan deskriptif satu per satu secara terpisah tanpa sintesis metodologis.",
+          "source": "Adaptasi prinsip telaah pustaka pascasarjana"
+        },
+        {
+          "type": "paragraph",
+          "text": "Ringkasan perbandingan konvensi penulisan catatan kaki dan daftar kepustakaan disajikan pada Tabel 2.1."
+        },
+        {
+          "type": "table",
+          "caption": "Tabel 2.1 Perbandingan Elemen Catatan Kaki dan Daftar Kepustakaan",
+          "headers": ["Aspek", "Catatan Kaki", "Daftar Kepustakaan"],
+          "rows": [
+            ["Urutan Nama", "Urutan asli tanpa dibalik", "Nama belakang penulis pertama dibalik"],
+            ["Gelar Akademik", "Tidak dicantumkan", "Tidak dicantumkan"],
+            ["Pengulangan Sumber", "`Ibid.`, `Idem`, atau *short-title*", "Sembilan tanda hubung (`---------.`)"]
+          ]
+        }
+      ]
+    },
+    {
+      "title": "BAB III PENUTUP",
+      "blocks": [
+        {
+          "type": "heading",
+          "level": 2,
+          "text": "A. Simpulan"
+        },
+        {
+          "type": "paragraph",
+          "text": "Penerapan preset B5 dengan catatan kaki yang dimulai ulang per bab, transliterasi konsisten, dan klasifikasi daftar kepustakaan menjaga mutu akademik makalah pascasarjana."
+        }
+      ]
+    }
+  ],
+  "references_grouped": [
+    {
+      "heading": "Buku",
+      "items": [
+        "Ghazālī (al-), Abu Hamid. *Iḥyā’ ‘Ulūm al-Dīn*, vol. 1. Beirut: Dār al-Fikr, t.th.",
+        "Nasution, Harun. *Filsafat Agama*. Jakarta: Bulan Bintang, 1975.",
+        "---------. *Akal dan Wahyu*. Jakarta: UI Press, 1986."
+      ]
+    },
+    {
+      "heading": "Sumber Daring",
+      "items": [
+        "Badan Pengembangan dan Pembinaan Bahasa. \"Ejaan Bahasa Indonesia yang Disempurnakan.\" *Kemendikbudristek*, diakses 20 Desember 2026, https://ejaan.kemdikbud.go.id."
+      ]
+    }
+  ]
+}

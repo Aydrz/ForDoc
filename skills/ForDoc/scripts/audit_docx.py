@@ -1,10 +1,10 @@
-"""ForDoc v0.1 5-Tier QA OOXML Auditor (Zero External Dependencies).
+"""ForDoc v0.2 5-Tier QA OOXML Auditor (Zero External Dependencies).
 
 Inspects any .docx archive across 5 QA tiers:
-  Tier 1 - Structural OOXML (ZIP/XML integrity, Heading styles, w:titlePg, native TOC/PAGE, empty-paragraph spam, subheading numbering consistency)
-  Tier 2 - Format (paper size, margins vs preset, font family/size, spacing, caption placement & numbering sequence)
-  Tier 3 - Content & Hygiene (word count, placeholders, em/en-dash, AI cliches)
-  Tier 4 - Source Integrity (APA parenthetical & IEEE numeric citations <-> Bibliography consistency + APA alphabetical check)
+  Tier 1 - Structural OOXML (ZIP/XML integrity, Heading styles, w:titlePg/footer_center, native TOC/LOT/LOF/PAGE, footnotePr restart, empty-paragraph spam, subheading numbering consistency)
+  Tier 2 - Format (paper size incl. A4/B5/F4/Letter/Monograf, margins vs preset, font family/size, spacing, caption placement & numbering sequence, PUEBI trailing period, explicit float refs)
+  Tier 3 - Content & Hygiene (word count, placeholders, em/en-dash, AI cliches, vague academic phrases, PUEBI punctuation spacing, first-person subjectivity in academic body, obsolete op.cit./loc.cit.)
+  Tier 4 - Source Integrity (APA parenthetical, narrative citation syntax, IEEE numeric & native footnotes <-> Bibliography / Daftar Kepustakaan consistency, grouped alphabetical check, repeat-author dashes, deduplication, placeholder DOI/arXiv block, academic titles in bibliography & footnotes)
   Tier 5 - Visual QA (optional LibreOffice render or honest VISUAL_QA = NOT_AVAILABLE)
 
 Usage:
@@ -56,16 +56,46 @@ VAGUE_ACADEMIC_RE = re.compile(
 )
 OLD_LATIN_NOTE_RE = re.compile(r"\b(?:op\.?\s*cit\.?|loc\.?\s*cit\.?)\b", re.IGNORECASE)
 BIB_TITLE_RE = re.compile(
-    r"(?:^H\.\s+[A-Z]|(?:^|[\s,])(?:Prof\.|Dr\.|Ir\.|Drs\.|Dra\.|Hj\.|S\.Kom\.|S\.Pd\.|S\.T\.|S\.E\.|S\.H\.|M\.Kom\.|M\.Pd\.|M\.Si\.|M\.T\.|M\.Ag\.|Ph\.D\.))",
+    r"(?:^H\.\s+[A-Z]|(?:^|[\s,])(?:Prof\.|Dr\.|Ir\.|Drs\.|Dra\.|Hj\.|S\.Kom\.|S\.Pd\.|S\.T\.|S\.E\.|S\.H\.|M\.Kom\.|M\.Pd\.|M\.Si\.|M\.T\.|M\.Ag\.|M\.Hum\.|Ph\.D\.))",
 )
 VALID_END_ABBR_RE = re.compile(r"(?:\bet\s+al\.|\bdkk\.|\bt\.t\.|\bt\.p\.|\bt\.th\.|\.{3})$", re.IGNORECASE)
+SPACE_BEFORE_PUNCT_RE = re.compile(r"[A-Za-z\u00C0-\u024F][ \t]+[,.;!?](?=\s|$)")
+FIRST_PERSON_ACADEMIC_RE = re.compile(r"\b(?:saya|aku|kami)\b", re.IGNORECASE)
+NARRATIVE_PAREN_CITE_RE = re.compile(
+    r"\b(?:menurut|berdasarkan|sebagaimana\s+dikemukakan\s+oleh)\s+\(([A-Z][A-Za-z'`-]+(?:\s+(?:&|dan|and)\s+[A-Z][A-Za-z'`-]+|\s+et\s+al\.)?),\s*(\d{4}[a-z]?|n\.d\.|t\.th\.)\)",
+    re.IGNORECASE,
+)
+BIB_HEADING_TITLES = {"DAFTAR PUSTAKA", "DAFTAR KEPUSTAKAAN", "DAFTAR RUJUKAN", "REFERENCES", "BIBLIOGRAFI"}
+SUBJECTIVE_EXEMPT_HEADINGS = (
+    "KATA PENGANTAR",
+    "UCAPAN TERIMA KASIH",
+    "PERNYATAAN KEASLIAN",
+    "PERNYATAAN KESEDIAAN",
+    "DAFTAR RIWAYAT HIDUP",
+    "RIWAYAT HIDUP",
+    "MOTTO",
+)
 
-PLACEHOLDER_RE = re.compile(r"\[(?:DIISI[^]]*|DATA CONTOH|SAMPLE DATA|SCREENSHOT REQUIRED[^]]*)\]")
+PLACEHOLDER_RE = re.compile(
+    r"\[(?:DIISI[^]]*|DATA CONTOH|SAMPLE DATA|SCREENSHOT REQUIRED[^]]*|PERLU DATA[^]]*|PERLU RUJUKAN[^]]*)\]",
+    re.IGNORECASE,
+)
 MANUAL_TOC_RE = re.compile(r".{3,}\.{5,}\s*\d+\s*$")
 CITATION_PAREN_RE = re.compile(r"\(([A-Z][A-Za-z'`-]+(?:\s+(?:&|dan|and)\s+[A-Z][A-Za-z'`-]+|\s+et\s+al\.)?),\s*(\d{4}[a-z]?)\)")
 CITATION_IEEE_RE = re.compile(r"\[(\d+(?:\s*,\s*\d+)*)\]")
 IEEE_BIB_PREFIX_RE = re.compile(r"^\[(\d+)\]\s+")
 CAPTION_NUM_RE = re.compile(r"^(Tabel|Gambar)\s+(\d+(?:\.\d+)?)\b", re.IGNORECASE)
+EXPLICIT_FLOAT_REF_RE = re.compile(r"\b(?:Tabel|Gambar|Table|Figure|Fig\.)\s+\d+(?:\.\d+)?\b", re.IGNORECASE)
+VAGUE_FLOAT_REF_RE = re.compile(
+    r"\b(?:tabel|gambar|table|figure)\s+(?:di\s+bawah(?:\s+ini)?|di\s+atas(?:\s+ini)?|berikut(?:\s+ini)?|below|above)\b",
+    re.IGNORECASE,
+)
+DOI_RE = re.compile(r"\b10\.\d{4,9}/[^\s,;)\]]+", re.IGNORECASE)
+ARXIV_RE = re.compile(r"\barxiv\s*:\s*(\d{4}\.\d{4,5}(?:v\d+)?)\b", re.IGNORECASE)
+SUSPICIOUS_ID_RE = re.compile(
+    r"(?:10\.(?:0{4,}|x{4,})/|doi\.org/(?:xxxx|0000|example|placeholder)|arxiv\s*:\s*(?:0000\.|xxxx\.))",
+    re.IGNORECASE,
+)
 SUBHEAD_DECIMAL_RE = re.compile(r"^\d+\.\d+(?:\.\d+)?\s+")
 SUBHEAD_ALPHA_RE = re.compile(r"^[A-Z]\.\s+")
 
@@ -185,6 +215,12 @@ def audit_docx(
         )
         has_native_toc = "TOC" in all_instr.upper()
         has_native_page = "PAGE" in all_instr.upper()
+        settings_root = parsed_parts.get("word/settings.xml")
+        fn_restart_val = None
+        if settings_root is not None:
+            fn_nr = settings_root.find(f".//{W}footnotePr/{W}numRestart")
+            if fn_nr is not None:
+                fn_restart_val = fn_nr.attrib.get(f"{W}val")
 
         # Check consecutive empty paragraphs (manual Enter spam)
         consec_empty = 0
@@ -254,6 +290,12 @@ def audit_docx(
                 "Sistem penomoran subbab tercampur (Cara 1 'A.' dan Cara 2 '1.1'); pilih satu sistem saja secara konsisten."
             )
 
+        if preset and preset.get("footnote_restart") == "eachSect" and "word/footnotes.xml" in parsed_parts:
+            if fn_restart_val != "eachSect":
+                t1["warnings"].append(
+                    "Preset meminta penomoran catatan kaki diulang per bab (footnote_restart=eachSect), tetapi word/settings.xml belum mengatur numRestart=eachSect."
+                )
+
         t1["metrics"] = {
             "xml_parts_checked": len(parsed_parts),
             "xml_errors": xml_errors,
@@ -262,6 +304,7 @@ def audit_docx(
             "titlePg_sections": title_pg_count,
             "has_native_toc": has_native_toc,
             "has_native_page": has_native_page,
+            "footnote_restart": fn_restart_val or "continuous",
             "max_consecutive_empty_paragraphs": max_consec_empty,
             "mixed_subheading_numbering": bool(has_dec_sub and has_alpha_sub),
         }
@@ -391,11 +434,27 @@ def audit_docx(
                 f"Judul bab/subbab/caption tidak diakhiri titik (PUEBI): {trailing_period_headings[:5]}"
             )
 
+        # Explicit float reference hygiene (floats shift across page breaks; cite 'Tabel X'/'Gambar X' explicitly)
+        vague_float_refs: list[str] = []
+        if dtype in ("makalah", "laporan", "artikel", "tugas"):
+            for el in body_children:
+                if el.tag == f"{W}p":
+                    txt = _p_text(el).strip()
+                    if not txt or CAPTION_NUM_RE.match(txt):
+                        continue
+                    if VAGUE_FLOAT_REF_RE.search(txt) and not EXPLICIT_FLOAT_REF_RE.search(txt):
+                        vague_float_refs.append(txt[:70])
+        if vague_float_refs:
+            t2["warnings"].append(
+                f"Rujukan tabel/gambar relatif tanpa nomor eksplisit (sebutkan 'Tabel X'/'Gambar X'): {vague_float_refs[:3]}"
+            )
+
         t2["metrics"] = {
             "dominant_font": dom_font,
             "dominant_size_pt": (dom_sz / 2.0) if dom_sz else None,
             "dominant_line_spacing": round(dom_line / 240.0, 2) if dom_line else None,
             "trailing_period_headings": trailing_period_headings,
+            "vague_float_references": vague_float_refs,
         }
         if t2["failures"]:
             t2["status"] = "FAIL"
@@ -428,6 +487,30 @@ def audit_docx(
         notes_blob = full_text + "\n" + "\n".join(fn_texts)
         old_latin_hits = sorted(set(m.group(0) for m in OLD_LATIN_NOTE_RE.finditer(notes_blob)))
 
+        # PUEBI punctuation spacing error (space before , . ; ! ?) and subjective first-person pronouns in academic body
+        punct_spacing_hits: list[str] = []
+        first_person_hits: list[str] = []
+        in_exempt_section = False
+        for p in paragraphs:
+            st = _p_style(p)
+            ptxt = _p_text(p).strip()
+            if not ptxt or st in ("CodeBlock", "BlockQuote", "Bibliography", "BibliographyHeading"):
+                continue
+            up = ptxt.upper()
+            if st.lower().startswith("heading") or st == "TOCHeading":
+                if any(up.startswith(ex) for ex in SUBJECTIVE_EXEMPT_HEADINGS):
+                    in_exempt_section = True
+                elif up.startswith("BAB ") or st.lower() in ("heading1", "heading2"):
+                    in_exempt_section = False
+                continue
+            if SPACE_BEFORE_PUNCT_RE.search(ptxt) and not re.search(r"\.{3,}", ptxt):
+                punct_spacing_hits.append(ptxt[:70])
+            if dtype in ("makalah", "laporan", "artikel") and not in_exempt_section:
+                # Ignore text inside direct double quotes
+                unquoted = re.sub(r'["\u201c][^"\u201d]*["\u201d]', " ", ptxt)
+                if FIRST_PERSON_ACADEMIC_RE.search(unquoted):
+                    first_person_hits.append(ptxt[:70])
+
         if len(words) < 10:
             t3["failures"].append(f"Konten dokumen terlalu kosong ({len(words)} kata).")
         if em_dashes > 0 or en_dashes > 0:
@@ -439,6 +522,14 @@ def audit_docx(
         if vague_hits:
             t3["warnings"].append(
                 f"Frasa tak spesifik dalam karya ilmiah ({', '.join(vague_hits)}); ganti dengan rincian konkret."
+            )
+        if punct_spacing_hits:
+            t3["warnings"].append(
+                f"Spasi keliru sebelum tanda baca PUEBI ({len(punct_spacing_hits)} paragraf): {punct_spacing_hits[:3]}"
+            )
+        if first_person_hits:
+            t3["warnings"].append(
+                f"Kata ganti subjektif (saya/aku/kami) di tubuh karya ilmiah ({len(first_person_hits)} paragraf); gunakan bentuk pasif/objektif: {first_person_hits[:3]}"
             )
         if old_latin_hits:
             t3["warnings"].append(
@@ -456,6 +547,8 @@ def audit_docx(
             "en_dash_count": en_dashes,
             "cliche_hits": cliche_hits,
             "vague_academic_phrases": vague_hits,
+            "punctuation_spacing_hits": punct_spacing_hits,
+            "first_person_academic_hits": first_person_hits,
             "obsolete_footnote_markers": old_latin_hits,
         }
         if t3["failures"]:
@@ -463,28 +556,42 @@ def audit_docx(
 
         # --- Tier 4: Source Integrity ---
         bib_entries: list[str] = []
+        bib_groups: list[list[str]] = [[]]
         in_bib = False
         body_for_citations: list[str] = []
         for p in paragraphs:
             txt = _p_text(p).strip()
             st = _p_style(p)
-            if txt.upper() in ("DAFTAR PUSTAKA", "REFERENCES", "BIBLIOGRAFI"):
+            if txt.upper() in BIB_HEADING_TITLES:
                 in_bib = True
                 continue
             if in_bib and (
                 txt.upper().startswith("LAMPIRAN")
                 or txt.upper().startswith("APPENDIX")
-                or st == "Heading 1"
+                or txt.upper().startswith("DAFTAR RIWAYAT HIDUP")
+                or st in ("Heading1", "Heading 1")
             ):
                 in_bib = False
+            if st == "BibliographyHeading":
+                if bib_groups[-1]:
+                    bib_groups.append([])
+                continue
             if in_bib or st == "Bibliography":
                 if txt:
                     bib_entries.append(txt)
+                    bib_groups[-1].append(txt)
             else:
                 body_for_citations.append(txt)
 
         body_joined = "\n".join(body_for_citations)
         citations = CITATION_PAREN_RE.findall(body_joined)
+        narrative_paren_hits = [
+            m.group(0) for m in NARRATIVE_PAREN_CITE_RE.finditer(body_joined)
+        ]
+        if narrative_paren_hits:
+            t4["warnings"].append(
+                f"Format sitasi naratif keliru (tulis 'Menurut Penulis (Tahun)', bukan 'Menurut (Penulis, Tahun)'): {narrative_paren_hits[:3]}"
+            )
         ieee_nums: list[int] = []
         for match_str in CITATION_IEEE_RE.findall(body_joined):
             for part in match_str.split(","):
@@ -539,19 +646,22 @@ def audit_docx(
                 "Dokumen memakai catatan kaki rujukan, tetapi Daftar Pustaka belum ditemukan."
             )
 
-        # Alphabetical order check for APA/Indonesian bibliography (skip IEEE [1] & repeat-author dashes; ignore Arabic 'al-')
+        # Alphabetical order check for APA/Indonesian bibliography (per group when classified; skip IEEE [1] & repeat-author dashes; ignore Arabic 'al-')
         apa_sorted_ok = True
         if len(bib_entries) >= 2 and not ieee_bib_ids:
-            sortable = [
-                re.sub(r"^(?:al-|el-)", "", e.strip(), flags=re.IGNORECASE).lower()
-                for e in bib_entries
-                if not re.match(r"^[-_]{3,}", e.strip())
-            ]
-            if len(sortable) >= 2 and sortable != sorted(sortable):
-                apa_sorted_ok = False
+            for grp in bib_groups:
+                sortable = [
+                    re.sub(r"^(?:al-|el-)", "", e.strip(), flags=re.IGNORECASE).lower()
+                    for e in grp
+                    if not re.match(r"^[-_]{3,}", e.strip())
+                ]
+                if len(sortable) >= 2 and sortable != sorted(sortable):
+                    apa_sorted_ok = False
+                    break
+            if not apa_sorted_ok:
                 t4["warnings"].append("Daftar Pustaka gaya APA belum terurut alfabetis A-Z.")
 
-        # Academic titles in bibliography author names (prohibited across Indonesian academic style guides)
+        # Academic titles in bibliography author names AND footnote author prefixes (prohibited across Indonesian academic style guides)
         bib_title_hits = [
             e[:60]
             for e in bib_entries
@@ -564,14 +674,93 @@ def audit_docx(
                 f"Gelar akademik terdeteksi pada nama penulis di Daftar Pustaka (hapus gelar): {bib_title_hits[:3]}"
             )
 
+        fn_title_hits: list[str] = []
+        for fnt in fn_texts:
+            lead_fn = re.split(r'[,"\u201c(]', fnt.strip(), maxsplit=1)[0].strip()
+            if not lead_fn or lead_fn.lower().startswith(("ibid", "idem", "al-qur", "lihat")):
+                continue
+            if BIB_TITLE_RE.search(lead_fn):
+                fn_title_hits.append(fnt[:60])
+        if fn_title_hits:
+            t4["warnings"].append(
+                f"Gelar akademik terdeteksi pada nama penulis di catatan kaki (hapus gelar): {fn_title_hits[:3]}"
+            )
+
+        # Deduplication & provenance check (DOI, arXiv ID, normalized text, placeholder IDs)
+        seen_dois: set[str] = set()
+        seen_arxivs: set[str] = set()
+        seen_norm_bib: set[str] = set()
+        duplicate_bib_entries: list[str] = []
+        suspicious_source_ids: list[str] = []
+        for entry in bib_entries:
+            if SUSPICIOUS_ID_RE.search(entry):
+                suspicious_source_ids.append(entry[:70])
+            is_dup = False
+            for doi_m in DOI_RE.findall(entry):
+                norm_doi = doi_m.rstrip(".").lower()
+                if norm_doi in seen_dois:
+                    is_dup = True
+                seen_dois.add(norm_doi)
+            for arx_m in ARXIV_RE.findall(entry):
+                norm_arx = arx_m.lower()
+                if norm_arx in seen_arxivs:
+                    is_dup = True
+                seen_arxivs.add(norm_arx)
+            norm_txt = re.sub(r"\W+", " ", IEEE_BIB_PREFIX_RE.sub("", entry).lower()).strip()
+            if norm_txt and norm_txt in seen_norm_bib:
+                is_dup = True
+            if norm_txt:
+                seen_norm_bib.add(norm_txt)
+            if is_dup:
+                duplicate_bib_entries.append(entry[:70])
+
+        if suspicious_source_ids:
+            t4["failures"].append(
+                f"Terdeteksi DOI/arXiv ID placeholder atau tidak valid (SOURCE_LOCK): {suspicious_source_ids[:3]}"
+            )
+        if duplicate_bib_entries:
+            t4["failures"].append(
+                f"Terdeteksi entri duplikat pada Daftar Pustaka (DOI/arXiv/judul sama): {duplicate_bib_entries[:3]}"
+            )
+
+        # Uncited bibliography entries check (only when in-text citations exist and no footnotes; inherit author for repeat-author dashes '---------')
+        uncited_bib_entries: list[str] = []
+        if bib_entries and (citations or ieee_nums) and not fn_refs_in_doc:
+            cited_surnames = {author.split()[0].lower().rstrip(",") for author, _ in citations}
+            cited_ieee_set = set(ieee_nums)
+            prev_lead = ""
+            for idx_b, entry in enumerate(bib_entries, 1):
+                m_ie = IEEE_BIB_PREFIX_RE.match(entry)
+                if ieee_bib_ids:
+                    num_id = int(m_ie.group(1)) if m_ie else idx_b
+                    if num_id not in cited_ieee_set:
+                        uncited_bib_entries.append(entry[:60])
+                elif cited_surnames:
+                    if re.match(r"^[-_]{3,}", entry.strip()):
+                        lead = prev_lead
+                    else:
+                        lead = re.split(r"[,(\s]", entry.strip(), maxsplit=1)[0].lower().rstrip(",")
+                        prev_lead = lead
+                    if lead and lead not in cited_surnames:
+                        uncited_bib_entries.append(entry[:60])
+        if uncited_bib_entries:
+            t4["warnings"].append(
+                f"Entri Daftar Pustaka belum dikutip di isi naskah ({len(uncited_bib_entries)} entri): {uncited_bib_entries[:3]}"
+            )
+
         t4["metrics"] = {
             "apa_citations_found": len(citations),
             "ieee_citations_found": len(ieee_nums),
             "footnotes_found": len(fn_refs_in_doc),
             "bibliography_entries": len(bib_entries),
             "unmatched_citations": missing_in_bib + missing_ieee,
+            "narrative_paren_citations": narrative_paren_hits,
             "apa_alphabetical_ok": apa_sorted_ok,
             "bib_academic_titles": bib_title_hits,
+            "footnote_academic_titles": fn_title_hits,
+            "duplicate_bib_entries": duplicate_bib_entries,
+            "suspicious_source_ids": suspicious_source_ids,
+            "uncited_bib_entries": uncited_bib_entries,
         }
         if t4["failures"]:
             t4["status"] = "FAIL"
@@ -625,10 +814,10 @@ def _print_text_report(report: dict[str, Any]) -> None:
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description="ForDoc v0.1 5-Tier QA OOXML Auditor")
+    parser = argparse.ArgumentParser(description="ForDoc v0.2 5-Tier QA OOXML Auditor")
     parser.add_argument("docx", help="Path to .docx file to audit")
     parser.add_argument("--preset", default=None, help="Preset ID or path to validate against")
-    parser.add_argument("--doc-type", default=None, help="Document type (tugas, makalah, laporan, kantor)")
+    parser.add_argument("--doc-type", default=None, help="Document type (tugas, makalah, artikel, laporan, kantor)")
     parser.add_argument("--render-dir", default=None, help="Optional directory for LibreOffice PDF render (Tier 5)")
     parser.add_argument("--json", action="store_true", help="Output JSON report")
     args = parser.parse_args(argv)

@@ -1,4 +1,4 @@
-"""ForDoc v0.1 Markdown-to-Spec Converter (+ Optional One-Shot .docx Build).
+"""ForDoc v0.2 Markdown-to-Spec Converter (+ Optional One-Shot .docx Build).
 
 Converts clean Markdown (with optional simple YAML frontmatter, headings,
 tables, fenced code blocks, images, lists, and Daftar Pustaka) into a valid
@@ -118,8 +118,9 @@ def markdown_to_spec(md_text: str) -> dict[str, Any]:
         if stripped.startswith("# "):
             heading_txt = stripped[2:].strip()
             upper_h = heading_txt.upper()
-            if upper_h in ("DAFTAR PUSTAKA", "REFERENCES", "BIBLIOGRAFI"):
+            if upper_h in ("DAFTAR PUSTAKA", "DAFTAR KEPUSTAKAAN", "DAFTAR RUJUKAN", "REFERENCES", "BIBLIOGRAFI"):
                 in_references = True
+                spec["references_title"] = heading_txt
                 i += 1
                 continue
             in_references = False
@@ -257,7 +258,7 @@ def markdown_to_spec(md_text: str) -> dict[str, Any]:
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description="ForDoc v0.1 Markdown-to-Spec Converter")
+    parser = argparse.ArgumentParser(description="ForDoc v0.2 Markdown-to-Spec Converter")
     parser.add_argument("markdown", help="Input Markdown (.md) file")
     parser.add_argument("--output", required=True, help="Output JSON spec file")
     parser.add_argument("--build-docx", default=None, help="Optional direct output .docx path")

@@ -488,13 +488,14 @@ Penggunaan indeks yang tepat menurunkan latensi pembacaan tanpa mengubah struktu
         self.assertIn("[3]", rep_bad["tiers"]["tier4_source"]["metrics"]["unmatched_citations"])
 
     def test_10_all_bundled_examples_build_and_audit_pass(self) -> None:
-        """All 5 bundled example JSON files in examples/ must build cleanly and pass 5-Tier QA."""
+        """All 6 bundled example JSON files in examples/ must build cleanly and pass 5-Tier QA."""
         expected_examples = [
             "01-tugas-kuliah.json",
             "02-makalah-akademik.json",
             "03-nota-dinas-kantor.json",
             "04-bast-kantor.json",
             "05-artikel-jurnal-id.json",
+            "06-makalah-pascasarjana-b5-footnote.json",
         ]
         for fname in expected_examples:
             ex_path = EXAMPLES_DIR / fname
@@ -727,6 +728,239 @@ Penerapan kaidah ejaan meningkatkan keterbacaan naskah (Keraf, 2004).
         self.assertIn("dan lain-lain", rep["tiers"]["tier3_content"]["metrics"]["vague_academic_phrases"])
         self.assertTrue(rep["tiers"]["tier3_content"]["metrics"]["obsolete_footnote_markers"])
         self.assertTrue(rep["tiers"]["tier4_source"]["metrics"]["bib_academic_titles"])
+
+    def test_15_provenance_dedup_placeholder_doi_uncited_and_vague_float(self) -> None:
+        """Tier 4 blocks duplicate DOIs and placeholder DOIs, warns on uncited bibliography entries; Tier 2 warns on vague float refs."""
+        bad_prov = {
+            "category": "kuliah",
+            "doc_type": "makalah",
+            "chapters": [
+                {
+                    "title": "BAB I PENDAHULUAN",
+                    "blocks": [
+                        {"type": "heading", "level": 2, "text": "1.1 Uji Provenance"},
+                        {"type": "paragraph", "text": "Hasil pengujian dirangkum pada tabel di bawah ini mengacu pada penelitian sebelumnya (Alpha, 2024)."},
+                        {
+                            "type": "table",
+                            "caption": "Tabel 1.1 Hasil Pengujian",
+                            "headers": ["Metrik", "Nilai"],
+                            "rows": [["Akurasi", "94,2%"]],
+                        },
+                    ],
+                }
+            ],
+            "references": [
+                "Alpha, A. (2024). *Kajian Pertama*. https://doi.org/10.1145/1234567",
+                "Alpha, A. (2024). *Duplikat DOI Sama*. https://doi.org/10.1145/1234567",
+                "Gamma, G. (2025). *Sumber Belum Dikutip*. https://doi.org/10.xxxx/placeholder",
+            ],
+        }
+        out_bad = self.tmp / "bad_prov.docx"
+        build_docx(bad_prov, "akademik-id", out_bad)
+        rep = audit_docx(out_bad, preset_ref="akademik-id", doc_type="makalah")
+        self.assertFalse(rep["summary"]["passed"])
+        self.assertEqual(rep["tiers"]["tier4_source"]["status"], "FAIL")
+        t4m = rep["tiers"]["tier4_source"]["metrics"]
+        self.assertEqual(len(t4m["duplicate_bib_entries"]), 1)
+        self.assertEqual(len(t4m["suspicious_source_ids"]), 1)
+        self.assertEqual(len(t4m["uncited_bib_entries"]), 1)
+        self.assertEqual(len(rep["tiers"]["tier2_format"]["metrics"]["vague_float_references"]), 1)
+
+        clean_prov = {
+            "category": "kuliah",
+            "doc_type": "tugas",
+            "blocks": [
+                {"type": "heading", "level": 2, "text": "1.1 Hasil Pengujian"},
+                {"type": "paragraph", "text": "Ringkasan metrik disajikan pada Tabel 1.1 berdasarkan protokol evaluasi (Alpha, 2024)."},
+                {
+                    "type": "table",
+                    "caption": "Tabel 1.1 Hasil Pengujian",
+                    "headers": ["Metrik", "Nilai"],
+                    "rows": [["Akurasi", "94,2%"]],
+                },
+            ],
+            "references": [
+                "Alpha, A. (2024). *Kajian Terverifikasi*. https://doi.org/10.1145/1234567",
+            ],
+        }
+        out_ok = self.tmp / "clean_prov.docx"
+        build_docx(clean_prov, "akademik-id", out_ok)
+        rep_ok = audit_docx(out_ok, preset_ref="akademik-id", doc_type="tugas")
+        self.assertTrue(rep_ok["summary"]["passed"], json.dumps(rep_ok, indent=2))
+        self.assertEqual(rep_ok["tiers"]["tier2_format"]["metrics"]["vague_float_references"], [])
+        self.assertEqual(rep_ok["tiers"]["tier4_source"]["metrics"]["duplicate_bib_entries"], [])
+        self.assertEqual(rep_ok["tiers"]["tier4_source"]["metrics"]["uncited_bib_entries"], [])
+
+    def test_16_postgraduate_b5_footnote_restart_grouped_bib_monograf_and_puebi_checks(self) -> None:
+        """Verify pascasarjana-b5-id, eachSect footnote restart, LOT/LOF, classified Daftar Kepustakaan, MONOGRAF paper, and new PUEBI/citation warnings."""
+        # 1. Clean postgraduate B5 example with LOT, eachSect footnotes, classified Daftar Kepustakaan, and 9-dash repeat author
+        ex6 = json.loads((EXAMPLES_DIR / "06-makalah-pascasarjana-b5-footnote.json").read_text(encoding="utf-8"))
+        ex6["front_matter"].append({"title": "DAFTAR GAMBAR", "is_lof": True, "blocks": []})
+        out_b5 = self.tmp / "pasca_b5.docx"
+        build_docx(ex6, "pascasarjana-b5-id", out_b5)
+
+        with zipfile.ZipFile(out_b5, "r") as zf:
+            settings_xml = zf.read("word/settings.xml").decode("utf-8")
+            doc_xml = zf.read("word/document.xml").decode("utf-8")
+            self.assertIn('<w:footnotePr><w:numRestart w:val="eachSect"/></w:footnotePr>', settings_xml)
+            self.assertIn('TOC \\h \\z \\c &quot;Tabel&quot;', doc_xml)
+            self.assertIn('TOC \\h \\z \\c &quot;Gambar&quot;', doc_xml)
+            self.assertIn('w:pStyle w:val="BibliographyHeading"', doc_xml)
+            # Chapter opening page uses empty footer when first_page_number_pos == "none"
+            self.assertIn('<w:footerReference w:type="first" r:id="rId6"/>', doc_xml)
+
+        rep_b5 = audit_docx(out_b5, preset_ref="pascasarjana-b5-id", doc_type="makalah")
+        self.assertTrue(rep_b5["summary"]["passed"], json.dumps(rep_b5, indent=2))
+        self.assertEqual(rep_b5["tiers"]["tier1_structural"]["metrics"]["footnote_restart"], "eachSect")
+        self.assertTrue(rep_b5["tiers"]["tier4_source"]["metrics"]["apa_alphabetical_ok"])
+        self.assertEqual(rep_b5["tiers"]["tier4_source"]["metrics"]["footnote_academic_titles"], [])
+        self.assertEqual(rep_b5["tiers"]["tier3_content"]["metrics"]["first_person_academic_hits"], [])
+        self.assertEqual(rep_b5["tiers"]["tier3_content"]["metrics"]["punctuation_spacing_hits"], [])
+
+        # 2. Verify MONOGRAF paper size (15.0 x 22.5 cm) and Markdown '# DAFTAR KEPUSTAKAAN'
+        md_mono = """---
+category: kuliah
+doc_type: makalah
+title: Uji Monograf dan Daftar Kepustakaan
+---
+# BAB I PENDAHULUAN
+
+## A. Latar Belakang
+
+Pembahasan mengikuti kaidah penulisan baku (Nasution, 1975).
+
+# DAFTAR KEPUSTAKAAN
+
+- Nasution, Harun. (1975). *Filsafat Agama*. Jakarta: Bulan Bintang.
+- ---------. (1986). *Akal dan Wahyu*. Jakarta: UI Press.
+"""
+        spec_mono = markdown_to_spec(md_mono)
+        self.assertEqual(spec_mono.get("references_title"), "DAFTAR KEPUSTAKAAN")
+        mono_preset = json.loads((REPO_ROOT / "skills" / "ForDoc" / "presets" / "pascasarjana-b5-id.json").read_text(encoding="utf-8"))
+        mono_preset["id"] = "test-monograf"
+        mono_preset["paper"] = "MONOGRAF"
+        mono_preset["margins_cm"] = {"top": 2.0, "bottom": 2.0, "left": 2.0, "right": 2.0}
+        mono_preset["font"]["body_size_pt"] = 11.5
+        mono_preset["font"]["footnote_size_pt"] = 9.5
+        mono_path = self.tmp / "monograf.json"
+        mono_path.write_text(json.dumps(mono_preset, indent=2), encoding="utf-8")
+        out_mono = self.tmp / "monograf.docx"
+        build_docx(spec_mono, mono_path, out_mono)
+        rep_mono = audit_docx(out_mono, preset_ref=mono_path, doc_type="makalah")
+        self.assertTrue(rep_mono["summary"]["passed"], json.dumps(rep_mono, indent=2))
+        # Repeat-author 9-dash inherits Nasution so zero uncited warnings
+        self.assertEqual(rep_mono["tiers"]["tier4_source"]["metrics"]["uncited_bib_entries"], [])
+
+        # 3. Verify Tier 3 & 4 warnings: punctuation spacing, first-person subjectivity (body only), narrative paren citation, footnote author title
+        noisy = {
+            "category": "kuliah",
+            "doc_type": "makalah",
+            "front_matter": [
+                {
+                    "title": "KATA PENGANTAR",
+                    "blocks": [
+                        {"type": "paragraph", "text": "Saya mengucapkan terima kasih atas bimbingan akademik selama penyusunan makalah ini."},
+                    ],
+                }
+            ],
+            "chapters": [
+                {
+                    "title": "BAB I PENDAHULUAN",
+                    "blocks": [
+                        {"type": "heading", "level": 2, "text": "1.1 Latar Belakang"},
+                        {
+                            "type": "paragraph",
+                            "text": (
+                                "Maka dari itu kami menyajikan analisis yang efektif . "
+                                "Menurut (Keraf, 2004), sistematika ilmiah wajib dijaga."
+                                "[^Prof. Dr. Harun Nasution, *Filsafat Agama* (Jakarta: Bulan Bintang, 1975), hlm. 10.]"
+                            ),
+                        },
+                    ],
+                }
+            ],
+            "references": [
+                "Keraf, G. (2004). *Komposisi*. Ende: Nusa Indah.",
+                "Nasution, H. (1975). *Filsafat Agama*. Jakarta: Bulan Bintang.",
+            ],
+        }
+        out_noisy = self.tmp / "noisy_puebi.docx"
+        build_docx(noisy, "akademik-id", out_noisy)
+        rep_n = audit_docx(out_noisy, preset_ref="akademik-id", doc_type="makalah")
+        self.assertTrue(rep_n["summary"]["passed"])  # warnings do not fail build
+        self.assertEqual(len(rep_n["tiers"]["tier3_content"]["metrics"]["punctuation_spacing_hits"]), 1)
+        # Only body paragraph ('kami') flagged, NOT Kata Pengantar ('Saya')
+        self.assertEqual(len(rep_n["tiers"]["tier3_content"]["metrics"]["first_person_academic_hits"]), 1)
+        self.assertEqual(len(rep_n["tiers"]["tier4_source"]["metrics"]["narrative_paren_citations"]), 1)
+        self.assertEqual(len(rep_n["tiers"]["tier4_source"]["metrics"]["footnote_academic_titles"]), 1)
+
+    def test_17_bundled_6_skill_suite_integrity_and_unified_placeholders(self) -> None:
+        """All 6 bundled MIT skills exist without bloat, stay <=800 lines, keep LICENSEs, ship working naskah-id scripts, and audit catches unified placeholders."""
+        skills_root = REPO_ROOT / "skills"
+        expected_skills = {
+            "ForDoc",
+            "naskah-id",
+            "humanizer",
+            "antislop",
+            "antislop-copywriting",
+            "stop-slop",
+        }
+        actual_dirs = {p.name for p in skills_root.iterdir() if p.is_dir()}
+        self.assertEqual(actual_dirs, expected_skills)
+
+        for sk in sorted(expected_skills):
+            sk_dir = skills_root / sk
+            sk_md = sk_dir / "SKILL.md"
+            self.assertTrue(sk_md.is_file(), f"Missing SKILL.md in {sk}")
+            raw_bytes = sk_md.read_bytes()
+            self.assertFalse(raw_bytes.startswith(b"\xef\xbb\xbf"), f"UTF-8 BOM found in {sk}/SKILL.md")
+            text = raw_bytes.decode("utf-8")
+            lines = text.splitlines()
+            self.assertLessEqual(len(lines), 800, f"{sk}/SKILL.md exceeds 800 lines ({len(lines)})")
+            self.assertTrue(text.startswith("---"), f"{sk}/SKILL.md missing YAML frontmatter")
+            self.assertRegex(text[:1200], r"(?m)^name:\s*\S+")
+            self.assertRegex(text[:1500], r"(?m)^description:\s*\S+")
+            if sk != "ForDoc":
+                self.assertTrue((sk_dir / "LICENSE").is_file(), f"Missing MIT LICENSE in bundled companion skill {sk}")
+
+        # Verify naskah-id pure MIT compliance (no CC BY-SA contoh/korpus) and working stdlib scripts
+        naskah_dir = skills_root / "naskah-id"
+        self.assertFalse((naskah_dir / "contoh" / "korpus").exists(), "CC BY-SA contoh/korpus must not be bundled in MIT repo")
+        periksa_py = naskah_dir / "scripts" / "periksa.py"
+        openalex_py = naskah_dir / "scripts" / "openalex.py"
+        self.assertTrue(periksa_py.is_file())
+        self.assertTrue(openalex_py.is_file())
+
+        # Smoke-test periksa.py on a real built .docx and openalex.py --help
+        sample_spec = json.loads((EXAMPLES_DIR / "05-artikel-jurnal-id.json").read_text(encoding="utf-8"))
+        sample_docx = self.tmp / "periksa_smoke.docx"
+        build_docx(sample_spec, sample_spec.get("preset"), sample_docx)
+        proc_p = subprocess.run([sys.executable, str(periksa_py), str(sample_docx)], capture_output=True, text=True)
+        self.assertIn(proc_p.returncode, (0, 1), proc_p.stderr)
+        proc_o = subprocess.run([sys.executable, str(openalex_py), "--help"], capture_output=True, text=True)
+        self.assertEqual(proc_o.returncode, 0, proc_o.stderr)
+
+        # Verify unified placeholder detection catches naskah-id [PERLU DATA] and [PERLU RUJUKAN] alongside [DIISI PENGGUNA]
+        ph_spec = {
+            "category": "kuliah",
+            "doc_type": "tugas",
+            "blocks": [
+                {"type": "heading", "level": 2, "text": "1.1 Uji Penanda Terpadu"},
+                {
+                    "type": "paragraph",
+                    "text": (
+                        "Nilai pengujian sementara adalah [PERLU DATA: hasil uji latensi] "
+                        "berdasarkan kajian awal [PERLU RUJUKAN: sumber arsitektur jaringan] "
+                        "yang disusun oleh [DIISI PENGGUNA: Nama Penyusun]."
+                    ),
+                },
+            ],
+        }
+        ph_docx = self.tmp / "unified_placeholders.docx"
+        build_docx(ph_spec, "akademik-id", ph_docx)
+        rep_ph = audit_docx(ph_docx, preset_ref="akademik-id", doc_type="tugas")
+        self.assertTrue(rep_ph["summary"]["passed"])
+        self.assertEqual(rep_ph["tiers"]["tier3_content"]["metrics"]["placeholder_count"], 3)
 
 
 if __name__ == "__main__":

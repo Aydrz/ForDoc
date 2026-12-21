@@ -39,12 +39,17 @@ Sekalian infokan bila ada pedoman/template khusus, atau kita pakai preset bawaan
 
 **Pengecualian:** Lewati gerbang ini HANYA jika pengguna sudah menyebut kategori dan jenisnya secara jelas sejak awal (misal: *"buatkan Makalah kuliah tentang..."* atau *"buatkan Nota Dinas kantor tentang..."*), lalu langsung lanjut ke pengumpulan data wajib yang kurang + Approval Gate singkat untuk dokumen panjang.
 
-## 2. Integritas Sumber (`SOURCE_LOCK`) & Prioritas Kebenaran
+## 2. Integritas Sumber (`SOURCE_LOCK`) & Kontrak Provenance Ilmiah
 - **Urutan Prioritas:** `Pedoman Resmi / Template Pengguna` > `Rubrik / Instruksi Klien atau Dosen` > `Instruksi Chat Pengguna` > `Berkas Sumber Pengguna` > `Sumber Terverifikasi` > `Preset Bawaan ForDoc`.
-- **Anti-Fabrikasi Ketat:** Dilarang mengarang sitasi, nama penulis, tahun terbit, DOI, tautan, angka statistik, nomor surat, identitas pejabat/dosen, tanggal kegiatan, atau hasil uji.
+- **Anti-Fabrikasi Ketat:** Dilarang mengarang sitasi, nama penulis, tahun terbit, DOI, arXiv ID, tautan, angka statistik, nomor surat, identitas pejabat/dosen, tanggal kegiatan, atau hasil uji.
   - Data belum tersedia -> wajib tandai `[DIISI PENGGUNA: <nama kolom>]`.
   - Data contoh sementara -> wajib tandai `[DATA CONTOH]`.
   - Gambar/tangkapan layar belum ada -> wajib tandai `[SCREENSHOT REQUIRED: <isi yang diperlukan>]`.
+- **Kontrak Sitasi Tingkat Klaim (Claim-Level Provenance):**
+  - Bedakan **daftar kandidat sumber** dari **bukti terverifikasi**: jangan menyitir metode, temuan, atau angka statistik suatu paper hanya dari potongan hasil pencarian atau abstrak tanpa membaca teks/halaman sumbernya.
+  - **Kutipan Langsung Utuh:** Kutip kalimat lengkap yang berdiri sendiri, jangan menjahit dua potongan terpisah menjadi satu kutipan, jangan menyamar parafrase sebagai kutipan langsung, dan cantumkan halaman (`hlm. N` / `p. N`) tepat setelah kutipan bila diketahui.
+  - **Deduplikasi & Tautan Kanonis:** Bersihkan duplikat Daftar Pustaka berdasarkan DOI, arXiv ID, atau judul ternormalisasi sebelum kompilasi; utamakan tautan permanen terverifikasi (`https://doi.org/<doi>`, `https://www.alphaxiv.org/pdf/<id>`, `https://openalex.org/<id>`, `https://pubmed.ncbi.nlm.nih.gov/<pmid>/`).
+  - **Hasil dari Eksekusi Nyata & Rujukan Float Eksplisit:** Setiap angka hasil uji pada tabel laporan harus berasal dari log/dataset nyata (atau bertanda `[DATA CONTOH]`), dan selalu rujuk tabel/gambar secara eksplisit dengan nomor (`Tabel 2.1`, `Gambar 2.1`) bukan sekadar *"tabel di bawah ini"* karena posisi float dapat bergeser lintas halaman.
 
 | Alasan Keliru (Jangan Diikuti) | Fakta Wajib |
 | :--- | :--- |
@@ -70,6 +75,19 @@ Sekalian infokan bila ada pedoman/template khusus, atau kita pakai preset bawaan
 
 *(Jika salah satu skill belum terpasang di lingkungan pengguna, terapkan seluruh prinsip inti di atas secara manual dan laporkan secara jujur.)*
 
+## 2.6. Bundel 6 Skill MIT & Kontrak Placeholder Tunggal
+
+Pemasangan `npx skills add Aydrz/ForDoc` menyertakan **6 skill berlisensi MIT** yang ramping, bebas tumpang tindih, dan seluruhnya auto-update:
+
+| Tahap | Skill Bundel | Fungsi Spesifik |
+| :--- | :--- | :--- |
+| **1. Gerbang, Struktur, & OOXML** | `ForDoc` | Intake `Kuliah` vs `Kantor`, 6 preset (`A4`/`B5`/`F4`/`Letter`/`MONOGRAF`), `SOURCE_LOCK`, kompilasi `.docx` native (`build_docx.py`) & audit 5-Tier QA (`audit_docx.py`). |
+| **2. Cek Sumber Hidup & EYD V** | `naskah-id` (`scripts/openalex.py`, `scripts/periksa.py`) | Verifikasi DOI/referensi langsung ke OpenAlex & Crossref (`openalex.py cek\|daftar\|rujukan\|istilah`), cek EYD V/KBBI/pola AI lokal, dan diff pelestarian angka/sitasi (`periksa.py --banding asli.md draf.md`). |
+| **3. Gerbang Prosa Anti-AI** | `humanizer`, `antislop`, `antislop-copywriting`, `stop-slop` | Hapus klise AI, buzzword, kontras panggung, em/en-dash, dan lolos rubrik `>= 35/50` (wajib untuk Kuliah maupun Kantor). |
+
+- **Kontrak Placeholder Tunggal:** Saat mengompilasi `.docx` lewat `ForDoc`, ubah seluruh penanda `[PERLU DATA: ...]` dan `[PERLU RUJUKAN: ...]` dari `naskah-id` menjadi `[DIISI PENGGUNA: ...]`. `audit_docx.py` tetap menangkap seluruh variasi tersebut sebagai placeholder belum tuntas agar tidak lolos ke berkas final.
+- **Auto-Update Ganda:** Seluruh 5 skill pendamping (4 repo MIT) disinkronkan otomatis setiap minggu lewat `.github/workflows/sync-companion-skills.yml`, dan di lokal Karsa lewat `skill-sources.json` (`update_mode: sync_dir`) + `Update-Karsa.ps1`.
+
 ## 3. Preset Modular & Struktur per Kategori
 
 Pilih preset sesuai kategori (detail lengkap struktur tiap jenis di [references/category-blueprints.md](references/category-blueprints.md)):
@@ -79,8 +97,9 @@ Pilih preset sesuai kategori (detail lengkap struktur tiap jenis di [references/
 | **Kuliah** | `Tugas` (`tugas`) | `presets/akademik-id.json` | A4, `4-4-3-3 cm`, TNR `12 pt`, spasi `2`, **tanpa** Cover/Daftar Isi/Bab otomatis kecuali diminta. |
 | **Kuliah** | `Makalah` (`makalah`) | `presets/akademik-id.json` | Cover (tanpa nomor), Bagian Awal (`lowerRoman` + TOC native `1,5` spasi), BAB I-III (semua nomor halaman **bawah rata tengah** `footer_center`; tanda tangan Kata Pengantar **rata kanan**), Daftar Pustaka hanging `1,27 cm`. |
 | **Kuliah** | `Artikel Ilmiah` (`artikel`) | `presets/artikel-jurnal-id.json` | A4, `3-3-3-3 cm`, TNR `12 pt`, spasi `1,5`, tanpa Cover/Bab; Judul (5-15 kata), Penulis tanpa gelar, Abstrak 1 spasi + 3-5 Kata Kunci, Pendahuluan-Metode-Hasil-Simpulan, Daftar Pustaka. |
-| **Kuliah** | `Laporan` (`laporan`) | `presets/akademik-id.json` | Ikuti pedoman kampus pengguna atau kerangka 4-6 Bab + Lampiran (Praktikum/PKL/Proposal/Skripsi/Tesis/Disertasi), semua nomor halaman **bawah rata tengah** (`footer_center`), tanda tangan Kata Pengantar **rata kanan**, Courier New `11 pt` spasi `1` untuk kode. |
-| **Kuliah (Global)** | Paper APA / IEEE | `presets/internasional-apa-ieee.json` | Margin `2,54 cm` semua sisi, TNR `12 pt`, spasi `2`, APA/IEEE (mendukung kertas `A4`, `B5`, `F4`, `Letter`). |
+| **Kuliah** | `Laporan` (`laporan`) | `presets/akademik-id.json` | Ikuti pedoman kampus pengguna atau kerangka 4-6 Bab + Lampiran (Praktikum/PKL/Proposal/Skripsi/Tesis/Disertasi; dukung Daftar Tabel `is_lot` & Daftar Gambar `is_lof`), Courier New `11 pt` spasi `1` untuk kode. |
+| **Kuliah (Pascasarjana B5)** | Makalah / Proposal / Tesis / Disertasi Catatan Kaki | `presets/pascasarjana-b5-id.json` | B5 (`17,6 x 25 cm`), margin `2,5 cm`, TNR `11 pt`, spasi `1,5`, catatan kaki restart per bab (`eachSect`), halaman awal bab tanpa nomor (`titlePg`), Daftar Kepustakaan terklasifikasi (`references_grouped`), dukung transliterasi & kertas `MONOGRAF` (`15 x 22,5 cm`). |
+| **Kuliah (Global)** | Paper APA / IEEE | `presets/internasional-apa-ieee.json` | Margin `2,54 cm` semua sisi, TNR `12 pt`, spasi `2`, APA/IEEE (mendukung kertas `A4`, `B5`, `F4`, `Letter`, `MONOGRAF`). |
 | **Kantor (A4)** | `Surat`, `Nota Dinas`, `BAST`, `Laporan Kerja`, `SOP`, `Proposal` | `presets/kantor-dinas-id.json` | A4, margin `2,5-2,5-3-2,5 cm`, Arial `11 pt`, spasi `1,15`, kop surat + garis ganda, blok Nomor/Lampiran/Perihal, blok TTD 1/2 kolom. |
 | **Kantor (F4/Folio)** | Naskah Dinas Pemda / BAST F4 | `presets/kantor-f4-dinas.json` | F4 (`21,5 x 33 cm`), margin `2,5-2,5-3-2,5 cm`, Arial `11 pt`, spasi `1,15`, kop surat & blok TTD resmi. |
 
@@ -109,7 +128,7 @@ Semua skrip ada di `scripts/` dan berjalan dengan Python Standard Library saja (
    ```bash
    python scripts/audit_docx.py hasil.docx --preset akademik-id --doc-type makalah
    ```
-   - Cek Tier 1 (Structural OOXML, nomor halaman sesuai preset `footer_center` / `w:titlePg`, native TOC/PAGE, nol enter kosong berulang, konsistensi penomoran subbab), Tier 2 (Format kertas/margin/font/spasi, posisi & urutan nomor caption Tabel/Gambar, nol titik akhir pada judul/caption PUEBI), Tier 3 (Konten, placeholder, nol em/en-dash, bebas klise AI, bebas frasa kabur *"dan lain-lain"* / *"dan sebagainya"*, bebas `op.cit./loc.cit.`), Tier 4 (Sitasi APA, IEEE, & catatan kaki native `word/footnotes.xml` <-> Daftar Pustaka, urutan alfabetis A-Z mengabaikan `al-`, bebas gelar akademik di Daftar Pustaka), Tier 5 (Visual: bila `soffice` absen, lapor jujur `VISUAL_QA = NOT_AVAILABLE`).
+   - Cek Tier 1 (Structural OOXML, nomor halaman sesuai preset `footer_center` / `w:titlePg` / `first_page_number_pos: none`, `footnotePr/numRestart`, native TOC/LOT/LOF/PAGE, nol enter kosong berulang, konsistensi penomoran subbab), Tier 2 (Format kertas `A4`/`B5`/`F4`/`Letter`/`MONOGRAF`, margin/font/spasi, posisi & urutan nomor caption Tabel/Gambar, nol titik akhir PUEBI, rujukan float eksplisit), Tier 3 (Konten, placeholder, nol em/en-dash, bebas klise AI, bebas frasa kabur, bebas spasi keliru sebelum tanda baca, bebas subjektivitas `saya`/`kami` di isi ilmiah, bebas `op.cit./loc.cit.`), Tier 4 (Sitasi APA, sitasi naratif, IEEE, & catatan kaki native `word/footnotes.xml` <-> Daftar Pustaka / Kepustakaan terklasifikasi, pengulangan penulis `---------.`, urutan alfabetis mengabaikan `al-`, blokir duplikat & DOI/arXiv placeholder, bebas gelar akademik di Daftar Pustaka & catatan kaki), Tier 5 (Visual: bila `soffice` absen, lapor jujur `VISUAL_QA = NOT_AVAILABLE`).
    - Jika `audit_docx.py` mengembalikan `Exit Code 1`, perbaiki penyebabnya dan jalankan ulang sampai lulus `Exit Code 0`.
 5. **Perbaikan Dokumen Word Lama (Non-Destruktif):**
    ```bash
@@ -118,7 +137,11 @@ Semua skrip ada di `scripts/` dan berjalan dengan Python Standard Library saja (
    ```
 
 ## 5. Referensi Pendukung & Kredit Companion Skill
-- Kaidah penulisan karya ilmiah Indonesia (PUEBI/EYD, kutipan panjang/pendek, catatan kaki modern, Daftar Pustaka tanpa gelar): [references/indonesian-academic-writing-rules.md](references/indonesian-academic-writing-rules.md)
+- Kaidah penulisan karya ilmiah Indonesia (PUEBI/EYD, kutipan & terjemahan, katalog catatan kaki lengkap, Daftar Kepustakaan, dan transliterasi Arab-Latin SKB 1987): [references/indonesian-academic-writing-rules.md](references/indonesian-academic-writing-rules.md)
 - Cetak biru struktur per kategori (Kuliah & Kantor): [references/category-blueprints.md](references/category-blueprints.md)
 - Skema JSON `build_docx.py`, Markdown converter, aturan OOXML, dan rubrik 5-Tier QA: [references/qa-rubric-and-ooxml.md](references/qa-rubric-and-ooxml.md)
-- **Kredit Companion Skill Bundled (MIT License):** `humanizer` oleh Siqi Chen (`https://github.com/blader/humanizer`), `antislop` & `antislop-copywriting` oleh Miqdad Badjuber (`https://github.com/miqdadbadjuber/anti-slop`), dan `stop-slop` oleh Hardik Pandya (`https://github.com/hardikpandya/stop-slop`).
+- **Kredit 5 Companion Skill Bundled (100% MIT License):**
+  - `humanizer` oleh Siqi Chen (`https://github.com/blader/humanizer`)
+  - `antislop` & `antislop-copywriting` oleh Miqdad Badjuber (`https://github.com/miqdadbadjuber/anti-slop`)
+  - `stop-slop` oleh Hardik Pandya (`https://github.com/hardikpandya/stop-slop`)
+  - `naskah-id` (inti MIT, mengecualikan korpus CC BY-SA) oleh nothinx (`https://github.com/nothinx/naskah-id`)

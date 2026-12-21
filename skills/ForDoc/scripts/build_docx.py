@@ -1,8 +1,9 @@
-"""ForDoc v0.1 Zero-Dependency Native OOXML (.docx) Builder.
+"""ForDoc v0.2 Zero-Dependency Native OOXML (.docx) Builder.
 
 Builds clean, Word-compliant .docx files for both academic (Kuliah: Tugas,
-Makalah, Laporan) and office (Kantor: Surat, Nota Dinas, BAST, Laporan Kerja,
-SOP, Proposal) categories using Python Standard Library only.
+Makalah, Artikel Ilmiah, Laporan/Tesis/Disertasi) and office (Kantor: Surat,
+Nota Dinas, BAST, Laporan Kerja, SOP, Proposal) categories using Python
+Standard Library only.
 
 Usage:
     python scripts/build_docx.py --spec spec.json --output out.docx [--preset akademik-id]
@@ -79,6 +80,10 @@ class DocxPackageBuilder:
         self.font_code = preset["font"]["code_family"]
         self.size_code = float(preset["font"]["code_size_pt"])
         self.size_caption = float(preset["font"]["caption_size_pt"])
+        self.size_footnote = float(preset["font"].get("footnote_size_pt", 10.0))
+        self.footnote_restart = str(
+            spec.get("footnote_restart", preset.get("footnote_restart", "continuous"))
+        ).strip()
 
         self.line_body = line_spacing_to_val(preset["spacing"]["body_line"])
         self.line_toc = line_spacing_to_val(preset["spacing"]["toc_line"])
@@ -865,19 +870,30 @@ class DocxPackageBuilder:
         out.append(f"<w:tbl>{tbl_pr}{tbl_grid}<w:tr><w:trPr><w:cantSplit/></w:trPr>{''.join(cells)}</w:tr></w:tbl>")
         return out
 
-    def _render_references(self, refs: list[str], title: str = "DAFTAR PUSTAKA") -> list[str]:
-        out: list[str] = []
+    def _sort_bib_items(self, refs: list[str]) -> list[str]:
         items = list(refs)
-        if not self.spec.get("preserve_reference_order", False):
-            items = sorted(
-                items,
-                key=lambda s: re.sub(r"^(?:al-|el-)", "", s.strip(), flags=re.IGNORECASE).lower(),
-            )
+        if self.spec.get("preserve_reference_order", False):
+            return items
+        if any(re.match(r"^[-_]{3,}", str(s).strip()) for s in items):
+            return items
+        return sorted(
+            items,
+            key=lambda s: re.sub(r"^(?:al-|el-)", "", str(s).strip(), flags=re.IGNORECASE).lower(),
+        )
+
+    def _render_references(
+        self,
+        refs: list[str] | None = None,
+        title: str | None = None,
+        grouped: list[dict[str, Any]] | None = None,
+    ) -> list[str]:
+        out: list[str] = []
+        heading_title = title or str(self.spec.get("references_title", "DAFTAR PUSTAKA"))
         ch_upper = bool(self.preset.get("chapter", {}).get("uppercase", True))
         ch_center = bool(self.preset.get("chapter", {}).get("centered", True))
         out.append(
             self._p_xml(
-                run_xml(title.upper() if ch_upper else title, self.font_body, self.size_chapter, bold=True),
+                run_xml(heading_title.upper() if ch_upper else heading_title, self.font_body, self.size_chapter, bold=True),
                 style="Heading1",
                 align="center" if ch_center else "left",
                 line=self.line_body,
@@ -885,7 +901,42 @@ class DocxPackageBuilder:
                 keep_next=True,
             )
         )
-        for ref in items:
+        if grouped:
+            for grp in grouped:
+                grp_head = str(grp.get("heading", "")).strip()
+                if grp_head:
+                    out.append(
+                        self._p_xml(
+                            run_xml(grp_head, self.font_body, self.size_subhead, bold=True),
+                            style="BibliographyHeading",
+                            align="left",
+                            line=self.line_bib,
+                            before=pt_to_twips(8),
+                            after=pt_to_twips(4),
+                            keep_next=True,
+                        )
+                    )
+                for ref in self._sort_bib_items(grp.get("items") or []):
+                    out.append(
+                        self._p_xml(
+                            rich_runs_xml(
+                                str(ref),
+                                self.font_body,
+                                self.size_body,
+                                code_family=self.font_code,
+                                code_size_pt=self.size_code,
+                            ),
+                            style="Bibliography",
+                            align=self.align_body,
+                            line=self.line_bib,
+                            after=self.after_bib,
+                            left_indent=self.indent_hanging,
+                            hanging=self.indent_hanging,
+                        )
+                    )
+            return out
+
+        for ref in self._sort_bib_items(refs or []):
             out.append(
                 self._p_xml(
                     rich_runs_xml(
@@ -929,12 +980,13 @@ class DocxPackageBuilder:
             fm_elems: list[str] = []
             for idx, fm in enumerate(front_matter):
                 fm_title = str(fm.get("title", "")).upper()
+                is_list_field = bool(fm.get("is_toc") or fm.get("is_lot") or fm.get("is_lof"))
                 fm_elems.append(
                     self._p_xml(
                         run_xml(fm_title, self.font_body, self.size_chapter, bold=True),
-                        style="TOCHeading" if fm.get("is_toc") else "Heading1",
+                        style="TOCHeading" if is_list_field else "Heading1",
                         align="center",
-                        line=self.line_toc if fm.get("is_toc") else self.line_body,
+                        line=self.line_toc if is_list_field else self.line_body,
                         after=pt_to_twips(12),
                         keep_next=True,
                         page_break_before=(idx > 0),
@@ -948,6 +1000,36 @@ class DocxPackageBuilder:
                                 self.font_body,
                                 self.size_body,
                                 placeholder="[Klik kanan -> Update Field di Word/LibreOffice untuk memperbarui Daftar Isi otomatis]",
+                            ),
+                            style="Normal",
+                            align="left",
+                            line=self.line_toc,
+                            after=pt_to_twips(6),
+                        )
+                    )
+                elif fm.get("is_lot"):
+                    fm_elems.append(
+                        self._p_xml(
+                            field_xml(
+                                'TOC \\h \\z \\c "Tabel"',
+                                self.font_body,
+                                self.size_body,
+                                placeholder="[Klik kanan -> Update Field di Word/LibreOffice untuk memperbarui Daftar Tabel otomatis]",
+                            ),
+                            style="Normal",
+                            align="left",
+                            line=self.line_toc,
+                            after=pt_to_twips(6),
+                        )
+                    )
+                elif fm.get("is_lof"):
+                    fm_elems.append(
+                        self._p_xml(
+                            field_xml(
+                                'TOC \\h \\z \\c "Gambar"',
+                                self.font_body,
+                                self.size_body,
+                                placeholder="[Klik kanan -> Update Field di Word/LibreOffice untuk memperbarui Daftar Gambar otomatis]",
                             ),
                             style="Normal",
                             align="left",
@@ -982,7 +1064,11 @@ class DocxPackageBuilder:
                 self.RID_FTR_CENTER if cont_pos == "footer_center" else self.RID_FTR_EMPTY
             )
             hdr_first = self.RID_HDR_EMPTY
-            ftr_first = self.RID_FTR_CENTER if first_pos == "footer_center" else self.RID_FTR_RIGHT
+            ftr_first = (
+                self.RID_FTR_EMPTY
+                if first_pos == "none"
+                else (self.RID_FTR_CENTER if first_pos == "footer_center" else self.RID_FTR_RIGHT)
+            )
 
             for idx, ch in enumerate(chapters):
                 ch_elems: list[str] = []
@@ -1017,8 +1103,9 @@ class DocxPackageBuilder:
                 sections_content.append((ch_elems, ch_sect))
 
             refs = self.spec.get("references") or []
-            if refs:
-                ref_elems = self._render_references(refs)
+            refs_grouped = self.spec.get("references_grouped") or []
+            if refs or refs_grouped:
+                ref_elems = self._render_references(refs, grouped=refs_grouped or None)
                 ref_sect = make_sectpr_xml(
                     self.preset,
                     section_type="nextPage",
@@ -1080,8 +1167,13 @@ class DocxPackageBuilder:
                     )
             for blk in self.spec.get("blocks", []):
                 body_elems.extend(self._render_block(blk))
-            if self.spec.get("references"):
-                body_elems.extend(self._render_references(self.spec["references"]))
+            if self.spec.get("references") or self.spec.get("references_grouped"):
+                body_elems.extend(
+                    self._render_references(
+                        self.spec.get("references") or [],
+                        grouped=self.spec.get("references_grouped") or None,
+                    )
+                )
             if self.spec.get("signatures"):
                 body_elems.extend(self._render_signatures(self.spec["signatures"]))
 
@@ -1128,6 +1220,7 @@ class DocxPackageBuilder:
         sz_sub = pt_to_half_pt(self.size_subhead)
         sz_code = pt_to_half_pt(self.size_code)
         sz_cap = pt_to_half_pt(self.size_caption)
+        sz_fn = pt_to_half_pt(self.size_footnote)
         return (
             '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n'
             f'<w:styles xmlns:w="{W_NS}">'
@@ -1172,6 +1265,11 @@ class DocxPackageBuilder:
             f'<w:rPr><w:rFonts w:ascii="{code_fam}" w:hAnsi="{code_fam}" w:cs="{code_fam}"/>'
             f'<w:sz w:val="{sz_code}"/><w:szCs w:val="{sz_code}"/></w:rPr>'
             "</w:style>"
+            '<w:style w:type="paragraph" w:styleId="BibliographyHeading">'
+            '<w:name w:val="Bibliography Heading"/><w:basedOn w:val="Normal"/>'
+            f'<w:pPr><w:keepNext/><w:spacing w:before="160" w:after="80" w:line="{self.line_bib}" w:lineRule="auto"/></w:pPr>'
+            f'<w:rPr><w:b/><w:sz w:val="{sz_sub}"/><w:szCs w:val="{sz_sub}"/></w:rPr>'
+            "</w:style>"
             '<w:style w:type="paragraph" w:styleId="Bibliography">'
             '<w:name w:val="Bibliography"/><w:basedOn w:val="Normal"/>'
             f'<w:pPr><w:spacing w:after="{self.after_bib}" w:line="{self.line_bib}" w:lineRule="auto"/>'
@@ -1191,17 +1289,23 @@ class DocxPackageBuilder:
             '<w:name w:val="footnote text"/><w:basedOn w:val="Normal"/>'
             f'<w:pPr><w:spacing w:before="0" w:after="40" w:line="{self.line_caption}" w:lineRule="auto"/></w:pPr>'
             f'<w:rPr><w:rFonts w:ascii="{fam}" w:hAnsi="{fam}" w:cs="{fam}"/>'
-            '<w:sz w:val="20"/><w:szCs w:val="20"/></w:rPr>'
+            f'<w:sz w:val="{sz_fn}"/><w:szCs w:val="{sz_fn}"/></w:rPr>'
             "</w:style>"
             "</w:styles>"
         )
 
     def _build_settings_xml(self) -> str:
+        fn_pr = (
+            '<w:footnotePr><w:numRestart w:val="eachSect"/></w:footnotePr>'
+            if self.footnote_restart == "eachSect"
+            else ""
+        )
         return (
             '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n'
             f'<w:settings xmlns:w="{W_NS}">'
             '<w:updateFields w:val="true"/>'
             '<w:defaultTabStop w:val="720"/>'
+            f"{fn_pr}"
             "</w:settings>"
         )
 
@@ -1243,6 +1347,7 @@ class DocxPackageBuilder:
 
     def _build_footnotes_xml(self) -> str:
         fam = xml_escape(self.font_body)
+        sz_fn = pt_to_half_pt(self.size_footnote)
         fn_items = [
             '<w:footnote w:type="separator" w:id="-1">'
             '<w:p><w:pPr><w:spacing w:after="0" w:line="240" w:lineRule="auto"/></w:pPr>'
@@ -1256,15 +1361,15 @@ class DocxPackageBuilder:
                 "<w:r><w:rPr>"
                 '<w:rStyle w:val="FootnoteReference"/>'
                 f'<w:rFonts w:ascii="{fam}" w:hAnsi="{fam}" w:cs="{fam}"/>'
-                '<w:sz w:val="20"/><w:szCs w:val="20"/><w:vertAlign w:val="superscript"/>'
+                f'<w:sz w:val="{sz_fn}"/><w:szCs w:val="{sz_fn}"/><w:vertAlign w:val="superscript"/>'
                 "</w:rPr><w:footnoteRef/></w:r>"
             )
             body_runs = rich_runs_xml(
                 f" {fn_text}",
                 self.font_body,
-                10.0,
+                self.size_footnote,
                 code_family=self.font_code,
-                code_size_pt=9.0,
+                code_size_pt=max(8.0, self.size_footnote - 1.0),
             )
             p_xml = self._p_xml(
                 ref_run + body_runs,
@@ -1394,10 +1499,10 @@ def build_docx(spec: dict[str, Any], preset_ref: str | Path | None, output_path:
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description="ForDoc v0.1 Zero-Dependency .docx Builder")
+    parser = argparse.ArgumentParser(description="ForDoc v0.2 Zero-Dependency .docx Builder")
     parser.add_argument("--spec", required=True, help="Path to JSON document specification")
     parser.add_argument("--output", required=True, help="Path to output .docx file")
-    parser.add_argument("--preset", default=None, help="Preset ID (akademik-id, kantor-dinas-id, internasional-apa-ieee) or JSON path")
+    parser.add_argument("--preset", default=None, help="Preset ID (akademik-id, artikel-jurnal-id, pascasarjana-b5-id, kantor-dinas-id, kantor-f4-dinas, internasional-apa-ieee) or JSON path")
     args = parser.parse_args(argv)
 
     spec_path = Path(args.spec)

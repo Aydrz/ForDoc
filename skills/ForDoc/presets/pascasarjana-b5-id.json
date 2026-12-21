@@ -1,0 +1,50 @@
+{
+  "id": "pascasarjana-b5-id",
+  "name": "Standar Pascasarjana Indonesia (B5, 2,5 cm, TNR 11 pt, 1,5 Spasi, Catatan Kaki)",
+  "category": "kuliah",
+  "paper": "B5",
+  "margins_cm": {
+    "top": 2.5,
+    "bottom": 2.5,
+    "left": 2.5,
+    "right": 2.5
+  },
+  "font": {
+    "body_family": "Times New Roman",
+    "body_size_pt": 11,
+    "chapter_size_pt": 13,
+    "subhead_size_pt": 11,
+    "code_family": "Courier New",
+    "code_size_pt": 10,
+    "caption_size_pt": 10,
+    "footnote_size_pt": 10,
+    "cover_title_size_pt": 13,
+    "cover_inst_size_pt": 12
+  },
+  "spacing": {
+    "body_line": 1.5,
+    "toc_line": 1.15,
+    "caption_line": 1.0,
+    "cover_line": 1.0,
+    "code_line": 1.0,
+    "bib_line": 1.0,
+    "bib_after_pt": 6,
+    "body_after_pt": 0
+  },
+  "paragraph": {
+    "align": "both",
+    "first_line_indent_cm": 1.0,
+    "hanging_indent_cm": 1.0
+  },
+  "chapter": {
+    "uppercase": true,
+    "centered": true,
+    "section_break_per_chapter": true,
+    "different_first_page": true,
+    "first_page_number_pos": "none",
+    "continuation_page_number_pos": "header_right"
+  },
+  "front_matter_num_format": "lowerRoman",
+  "citation_style": "footnote",
+  "footnote_restart": "eachSect"
+}
